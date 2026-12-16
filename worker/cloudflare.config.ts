@@ -4,7 +4,7 @@ export default defineConfig({
   worker: {
     name: "takumi-tokunaga",
     compatibilityDate: "2026-12-10",
-    entrypoint: "./index.js",
+    entrypoint: "./entry.js",
     workersDev: false,
     previewUrls: false,
     triggers: [triggers.fetch({ pattern: "takumi-tokunaga.com/*" })],

@@ -100,7 +100,8 @@ test("onRequest leaves malformed and legitimate image paths untouched", async ()
 });
 
 test("Worker serves static content through ASSETS and proxies Firebase auth redirects", async (t) => {
-  const { default: worker } = await import("../worker/index.js");
+  const { createWorker } = await import("../worker/index.js");
+  const worker = createWorker({});
   const env = { ASSETS: { fetch: () => new Response("static") } };
   const origin = "https://takumi-tokunaga.com";
   assert.equal(await (await worker.fetch(new Request(origin + "/blog/"), env)).text(), "static");
@@ -111,4 +112,17 @@ test("Worker serves static content through ASSETS and proxies Firebase auth redi
   });
   const response = await worker.fetch(new Request(origin + "/__/auth/handler?test=1"), env);
   assert.equal(response.headers.get("Location"), origin + "/__/auth/next");
+});
+
+test("generated Markdown keeps its canonical and indexing headers without static path rules", async () => {
+  const { createWorker } = await import("../worker/index.js");
+  const canonical = "https://zenn.dev/t_tokunaga/articles/valid";
+  const worker = createWorker({ "/blog/valid.md": canonical });
+  const env = { ASSETS: { fetch: () => new Response("article") } };
+  const response = await worker.fetch(new Request("https://example.org/blog/valid.md"), env);
+  assert.equal(response.headers.get("Link"), `<${canonical}>; rel="canonical"`);
+  assert.equal(response.headers.get("Content-Type"), "text/markdown; charset=utf-8");
+  assert.equal(response.headers.get("Cache-Control"), "public, max-age=3600, must-revalidate");
+  assert.equal(response.headers.get("X-Robots-Tag"), "noindex");
+  assert.equal(await response.text(), "article");
 });

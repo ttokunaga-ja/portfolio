@@ -195,8 +195,10 @@ test("HTML and AI-search share source-aware eligibility, provenance, and canonic
   assert.ok(markdown.includes("AI-generated English translation"));
   assert.ok(markdown.includes(`Translation source SHA-256: ${managed.translationSourceHash}`));
   const headers = await readFile(join(root, "dist/_headers"), "utf8");
-  assert.ok(headers.includes(`Link: <${origin}/en/blog/valid/>; rel="canonical"`));
-  assert.ok(headers.includes(`Link: <${originalUrl}>; rel="canonical"`));
+  assert.doesNotMatch(headers, /\.md$/mu);
+  const canonicals = JSON.parse(await readFile(join(root, "src/generated/markdown-canonicals.json"), "utf8"));
+  assert.equal(canonicals["/en/blog/valid.md"], origin + "/en/blog/valid/");
+  assert.equal(canonicals["/blog/valid.md"], originalUrl);
 
   await writeFile(join(root, "package.json"), '{"type":"module"}\n');
   await build({

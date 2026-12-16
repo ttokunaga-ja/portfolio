@@ -342,29 +342,6 @@ async function readContentEntries() {
   });
 }
 
-function createHeadersAppendix(entries) {
-  const markdownHeaderBlocks = entries.map((entry) =>
-    [
-      markdownPathFor(entry),
-      "  Content-Type: text/markdown; charset=utf-8",
-      "  X-Robots-Tag: noindex",
-      `  Link: <${canonicalUrlFor(entry)}>; rel="canonical"`,
-      "  Cache-Control: public, max-age=3600, must-revalidate"
-    ].join("\n")
-  );
-
-  return [
-    "",
-    "# AI-readable text surfaces",
-    "/llms.txt",
-    "  Content-Type: text/plain; charset=utf-8",
-    "  Cache-Control: public, max-age=3600, must-revalidate",
-    "",
-    ...markdownHeaderBlocks,
-    ""
-  ].join("\n");
-}
-
 async function assertGeneratedOutputs(entries) {
   const staticHrefSet = new Set(staticPages.map((page) => page.href));
   if (staticHrefSet.size !== staticPages.length) {
@@ -380,19 +357,8 @@ async function assertGeneratedOutputs(entries) {
   await Promise.all(expectedMarkdownPaths.map((path) => access(join(dist, path.replace(/^\//, "")))));
 
   const headers = await readFile(join(dist, "_headers"), "utf8");
-  const generatedHeaderCount = (
-    headers.match(/^\/(?:en\/)?(?:research|awards|projects|experience|blog)\/[^\n]+\.md$/gmu) ?? []
-  ).length;
-  if (generatedHeaderCount !== entries.length) {
-    throw new Error(`AI-search header count mismatch: expected ${entries.length}, received ${generatedHeaderCount}.`);
-  }
-
-  for (const entry of entries.filter((candidate) => candidate.collection === "blog" && candidate.canonicalUrl)) {
-    const block = `${markdownPathFor(entry)}\n  Content-Type: text/markdown; charset=utf-8\n  X-Robots-Tag: noindex\n  Link: <${entry.canonicalUrl}>; rel="canonical"`;
-    if (!headers.includes(block)) {
-      throw new Error(`${entry.source} must retain its external canonical Link header.`);
-    }
-  }
+  const rules = headers.match(/^(?:\/|https:\/\/)/gmu) ?? [];
+  if (rules.length > 100) throw new Error(`Workers _headers limit exceeded: ${rules.length} rules (max 100).`);
 }
 
 const entries = await readContentEntries();
@@ -408,7 +374,24 @@ await writeFile(join(dist, "llms.txt"), createLlmsTxt(entries), "utf8");
 const headersPath = join(dist, "_headers");
 const existingHeaders = await readFile(headersPath, "utf8").catch(() => "");
 const strippedHeaders = existingHeaders.replace(/\n# AI-readable text surfaces[\s\S]*$/u, "").trimEnd();
-await writeFile(headersPath, `${strippedHeaders}${createHeadersAppendix(entries)}`, "utf8");
+await writeFile(
+  headersPath,
+  [
+    strippedHeaders,
+    "# AI-readable text surfaces",
+    "/llms.txt",
+    "  Content-Type: text/plain; charset=utf-8",
+    "  ! Cache-Control",
+    "  Cache-Control: public, max-age=3600, must-revalidate",
+    ""
+  ].join("\n"),
+  "utf8"
+);
+
+const generated = join(root, "src/generated");
+await mkdir(generated, { recursive: true });
+const canonicals = Object.fromEntries(entries.map((entry) => [markdownPathFor(entry), canonicalUrlFor(entry)]));
+await writeFile(join(generated, "markdown-canonicals.json"), JSON.stringify(canonicals));
 
 await assertGeneratedOutputs(entries);
 

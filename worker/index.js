@@ -105,10 +105,20 @@ export async function onRequest(context) {
   return next();
 }
 
-export default {
-  fetch(request, env) {
-    const { pathname } = new URL(request.url);
-    if (pathname === "/__/auth" || pathname.startsWith("/__/auth/")) return proxyAuth(request);
-    return onRequest({ request, next: () => env.ASSETS.fetch(request) });
-  }
-};
+export function createWorker(canonicals) {
+  return {
+    async fetch(request, env) {
+      const { pathname } = new URL(request.url);
+      if (pathname === "/__/auth" || pathname.startsWith("/__/auth/")) return proxyAuth(request);
+      const response = await onRequest({ request, next: () => env.ASSETS.fetch(request) });
+      const canonical = canonicals[pathname];
+      if (!canonical || (!response.ok && response.status !== 304)) return response;
+      const result = new Response(response.body, response);
+      result.headers.set("Content-Type", "text/markdown; charset=utf-8");
+      result.headers.set("X-Robots-Tag", "noindex");
+      result.headers.set("Link", `<${canonical}>; rel="canonical"`);
+      result.headers.set("Cache-Control", "public, max-age=3600, must-revalidate");
+      return result;
+    }
+  };
+}

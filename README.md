@@ -37,6 +37,8 @@ PORTFOLIO_SITE_ORIGIN=https://takumi-tokunaga.com pnpm build
 
 ## Content
 
+The Worker applies canonical links, noindex and cache headers to generated Markdown using the build manifest. Static `_headers` must stay within 100 rules regardless of article count.
+
 Markdown files live under `content/{ja,en}/{research,awards,projects,experience,blog}`.
 Each file begins with frontmatter and an `## Abstract` section. List pages read the frontmatter `abstract` field, while detail pages render the Markdown body during the build.
 Blog Markdown supports `[^note]` references and `[^note]:` definitions; linked footnotes render at the end of the article. Link and raw HTML safety checks also cover footnote contents.
