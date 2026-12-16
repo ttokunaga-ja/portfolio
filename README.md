@@ -10,7 +10,7 @@ Personal portfolio built with Vite 8 MPA mode, React 19, TypeScript, MUI 6, Emot
 - i18n: i18next + react-i18next, Japanese and English
 - Markdown: `marked` at build time only
 - Quality: Playwright + axe-core, Lighthouse, and file-size budgets
-- Deploy: Cloudflare Pages Direct Upload via Wrangler and GitHub Actions
+- Deploy: Cloudflare Workers via cf and GitHub Actions
 - Package manager: pnpm 11
 
 ## Commands
@@ -99,28 +99,32 @@ Home shows one latest entry from each of Research, Projects, and Blog in a singl
 
 ## Deploy
 
-Cloudflare Pages is used as a Direct Upload project. GitHub Actions builds and verifies `dist/` once, uploads that tested artifact, then the deploy job downloads and uploads the same bytes with Wrangler; Cloudflare Git integration is not used.
+GitHub Actions packages the tested `dist/` and Worker with `pnpm build:worker`. The production job deploys the same bundle with `cf deploy --prebuilt`. Run `gh workflow run deploy.yml --ref main` to redeploy.
 
-| Setting                  | Value                          |
-| ------------------------ | ------------------------------ |
-| Cloudflare Pages project | `takumi-tokunaga`              |
-| Deployment method        | Direct Upload                  |
-| GitHub workflow          | `.github/workflows/deploy.yml` |
-| Build output directory   | `dist`                         |
-| Production branch        | `main`                         |
-| Custom domain            | `takumi-tokunaga.com`          |
-| Production origin        | `https://takumi-tokunaga.com`  |
+| Setting                | Value                          |
+| ---------------------- | ------------------------------ |
+| Cloudflare Worker      | `takumi-tokunaga`              |
+| Deployment method      | Workers Static Assets          |
+| GitHub workflow        | `.github/workflows/deploy.yml` |
+| Build output directory | `dist`                         |
+| Production branch      | `main`                         |
+| Custom domain          | `takumi-tokunaga.com`          |
+| Production origin      | `https://takumi-tokunaga.com`  |
 
-GitHub repository secrets:
+Cloudflare credentials are production environment secrets. Firebase configuration is a repository secret.
 
-| Secret                  | Purpose                                           |
-| ----------------------- | ------------------------------------------------- |
-| `CLOUDFLARE_ACCOUNT_ID` | Cloudflare account ID                             |
-| `CLOUDFLARE_API_TOKEN`  | API token with Cloudflare Pages edit permission   |
-| `VITE_FIREBASE_API_KEY` | Firebase browser configuration used at build time |
+| Secret                  | Purpose                                                |
+| ----------------------- | ------------------------------------------------------ |
+| `CLOUDFLARE_ACCOUNT_ID` | Cloudflare account ID                                  |
+| `CLOUDFLARE_API_TOKEN`  | API token with Workers Scripts and Routes write access |
+| `VITE_FIREBASE_API_KEY` | Firebase browser configuration used at build time      |
 
 Repository variables consumed by the production build are `VITE_FIREBASE_APP_ID`, `VITE_FIREBASE_AUTH_DOMAIN`, `VITE_FIREBASE_MESSAGING_SENDER_ID`, `VITE_FIREBASE_PROJECT_ID`, `VITE_FIREBASE_STORAGE_BUCKET`, and `VITE_TRIAL_AUTH_API_ORIGIN`.
 
 The optional Claude PR review uses the `claude-security-review` GitHub Environment. Keep `CLAUDE_API_KEY` only as a secret in that environment, never as a repository secret. The repository variable `CLAUDE_SECURITY_REVIEW_ENABLED` is the explicit feature switch: leave it at `false` until the environment secret is configured and an intentional owner PR has verified the approval gate. As last verified on 2026-08-30, the environment exists with the repository owner as its required reviewer, the environment secret is not configured, and the switch is `false`.
 
 See [the deployment and rollback runbook](docs/deployment-and-rollback.md) for the production-only smoke check, rollback procedure, and the protected `claude-security-review` environment.
+
+## AdSense
+
+The manual display unit follows the blog articles. Leave the GitHub repository variable `VITE_ADSENSE_SLOT` unset to omit the slot and script. After site approval and consent configuration, set the issued ten-digit unit ID and redeploy.

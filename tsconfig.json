@@ -16,5 +16,13 @@
     "noEmit": true,
     "jsx": "react-jsx"
   },
-  "include": ["src", "tests", "vite.config.ts", "vite.ssr.config.ts", "playwright.config.ts"]
+  "include": [
+    "src",
+    "tests",
+    "vite.config.ts",
+    "vite.ssr.config.ts",
+    "vite.worker.config.ts",
+    "worker/cloudflare.config.ts",
+    "playwright.config.ts"
+  ]
 }

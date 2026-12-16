@@ -1,4 +1,4 @@
-name: Deploy Cloudflare Pages
+name: Deploy Cloudflare Worker
 
 on:
   push:
@@ -14,9 +14,9 @@ permissions:
   contents: read
 
 env:
+  VITE_ADSENSE_SLOT: ${{ vars.VITE_ADSENSE_SLOT }}
   FORCE_JAVASCRIPT_ACTIONS_TO_NODE24: true
   PORTFOLIO_SITE_ORIGIN: https://takumi-tokunaga.com
-  PROJECT_NAME: takumi-tokunaga
   VITE_FIREBASE_APP_ID: ${{ vars.VITE_FIREBASE_APP_ID }}
   VITE_FIREBASE_AUTH_DOMAIN: ${{ vars.VITE_FIREBASE_AUTH_DOMAIN }}
   VITE_FIREBASE_MESSAGING_SENDER_ID: ${{ vars.VITE_FIREBASE_MESSAGING_SENDER_ID }}
@@ -58,7 +58,7 @@ jobs:
     if: ${{ needs.provenance.outputs.proceed == 'true' }}
     # Only provenance-approved runs can cancel a build for the same ref.
     concurrency:
-      group: cloudflare-pages-build-${{ github.ref }}
+      group: cloudflare-workers-build-${{ github.ref }}
       cancel-in-progress: true
     runs-on: ubuntu-latest
     steps:
@@ -85,6 +85,13 @@ jobs:
         run: pnpm typecheck
       - name: Unit tests
         run: pnpm test:unit
+      - name: Allow manual AdSense units only when configured
+        if: vars.VITE_ADSENSE_SLOT != ''
+        run: |
+          [[ "$VITE_ADSENSE_SLOT" =~ ^[0-9]{10}$ ]]
+          sed -i -e 's|script-src |script-src https://pagead2.googlesyndication.com https://ep2.adtrafficquality.google |' \
+            -e 's|frame-src |frame-src https://googleads.g.doubleclick.net https://tpc.googlesyndication.com https://ep2.adtrafficquality.google |' \
+            public/_headers
       - name: Build the deployment artifact
         run: pnpm build
         env:
@@ -117,11 +124,18 @@ jobs:
         env:
           VITE_FIREBASE_API_KEY: ${{ secrets.VITE_FIREBASE_API_KEY }}
           PORTFOLIO_USE_EXISTING_BUILD: "1"
-      - name: Upload tested site artifact
+      - name: Package tested site and Worker
+        run: |
+          echo "$GITHUB_SHA" > dist/revision.txt
+          pnpm build:worker
+          cd worker
+          ../node_modules/.bin/cf deploy --prebuilt --dry-run
+      - name: Upload tested Worker artifact
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
         with:
-          name: portfolio-dist
-          path: dist
+          name: portfolio-worker
+          path: worker/.cloudflare/output/
+          include-hidden-files: true
           if-no-files-found: error
           retention-days: 7
       - name: Upload browser diagnostics
@@ -139,23 +153,20 @@ jobs:
 
   deploy:
     name: Deploy tested artifact
+    environment: production
     runs-on: ubuntu-latest
     needs: build
-    # Direct Upload production is restricted to main, including a manually
+    # Worker production is restricted to main, including a manually
     # dispatched run that explicitly selects the main ref.
     if: ${{ github.ref == 'refs/heads/main' }}
     concurrency:
-      group: cloudflare-pages-deploy-${{ github.ref }}
-      cancel-in-progress: true
+      group: cloudflare-workers-deploy-${{ github.ref }}
+      cancel-in-progress: false
     permissions:
       contents: read
       deployments: write
-    outputs:
-      deployment-url: ${{ steps.cloudflare-deploy.outputs.deployment-url }}
-    env:
-      CF_PAGES_BRANCH: main
     steps:
-      - name: Checkout only to install the pinned Wrangler dependency
+      - name: Checkout only to install the pinned cf dependency
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
@@ -168,48 +179,32 @@ jobs:
         with:
           node-version: 24
           cache: pnpm
-      - name: Install pinned Wrangler dependency
+      - name: Install pinned cf dependency
         run: pnpm install --frozen-lockfile
-      - name: Download tested site artifact
+      - name: Download tested Worker artifact
         uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8
         with:
-          name: portfolio-dist
-          path: dist
+          name: portfolio-worker
+          path: worker/.cloudflare/output/
       - name: Refuse a stale main deployment
         shell: bash
         run: |
           set -euo pipefail
           current_main="$(git ls-remote --heads origin refs/heads/main | cut -f1)"
           test "$current_main" = "$GITHUB_SHA" || { echo "::error::main advanced after validation; its newer run owns deployment"; exit 1; }
-      - name: Deploy to Cloudflare Pages
-        id: cloudflare-deploy
-        shell: bash
-        run: |
-          set -euo pipefail
-          mkdir -p deploy-diagnostics
-          pnpm exec wrangler pages deploy dist --project-name="$PROJECT_NAME" --branch="$CF_PAGES_BRANCH" 2>&1 | tee deploy-diagnostics/wrangler-output.txt
-          deployment_url="$(grep -Eo 'https://[^[:space:]]+\.pages\.dev[^[:space:]]*' deploy-diagnostics/wrangler-output.txt | tail -n 1 || true)"
-          printf 'github_sha=%s\ndeployment_url=%s\n' "$GITHUB_SHA" "$deployment_url" > deploy-diagnostics/summary.txt
-          printf 'deployment-url=%s\n' "$deployment_url" >> "$GITHUB_OUTPUT"
+          jq -e '.name == "takumi-tokunaga" and .triggers[0].pattern == "takumi-tokunaga.com/*"' worker/.cloudflare/output/v1/workers/default/worker.config.json
+      - name: Deploy Worker
+        working-directory: worker
+        run: ../node_modules/.bin/cf deploy --prebuilt
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
-      - name: Upload deployment diagnostics
-        if: ${{ always() }}
-        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
-        with:
-          name: deployment-diagnostics
-          path: deploy-diagnostics
-          if-no-files-found: warn
-          retention-days: 7
 
   smoke:
     name: Smoke test production
     runs-on: ubuntu-latest
     needs: deploy
     if: ${{ github.ref == 'refs/heads/main' }}
-    env:
-      DEPLOYMENT_URL: ${{ needs.deploy.outputs.deployment-url }}
     steps:
       - name: Checkout expected blog metadata
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -225,6 +220,13 @@ jobs:
           node-version: 24
       - name: Install blog checker dependencies
         run: pnpm install --frozen-lockfile
+      - name: Verify live Worker revision
+        run: |
+          for _ in {1..12}; do
+            if [ "$(curl -fsS --max-time 10 "$PORTFOLIO_SITE_ORIGIN/revision.txt?$GITHUB_SHA")" = "$GITHUB_SHA" ]; then exit 0; fi
+            sleep 5
+          done
+          exit 1
       - name: Verify latest blog update in production
         shell: bash
         run: |
@@ -246,7 +248,7 @@ jobs:
           scratch_dir="$(mktemp -d)"
           trap 'rm -rf "$scratch_dir"' EXIT
           mkdir -p smoke-diagnostics
-          printf 'github_sha=%s\ndeployment_url=%s\n' "$GITHUB_SHA" "$DEPLOYMENT_URL" > smoke-diagnostics/summary.txt
+          printf 'github_sha=%s\ndeployment_url=%s\n' "$GITHUB_SHA" "$PORTFOLIO_SITE_ORIGIN" > smoke-diagnostics/summary.txt
 
           verify_response() {
             local route="$1" headers="$2" body="$3"
@@ -328,7 +330,7 @@ jobs:
           verify_retired_path() {
             local label="$1" retired_path="$2"
             local attempt headers metrics status content_type cache_control header_hash header_size http_hops
-            local curl_status curl_type curl_bytes
+            local curl_status curl_bytes
 
             for attempt in 1 2 3 4 5; do
               headers="${scratch_dir}/retired-${label}-headers-${attempt}"
@@ -344,7 +346,7 @@ jobs:
               # A transport failure can leave write-out empty. Keep parsing
               # non-fatal so the bounded retry loop, rather than `set -e`,
               # decides whether the production check has failed.
-              IFS='|' read -r curl_status curl_type curl_bytes < "$metrics" || true
+              IFS='|' read -r curl_status _ curl_bytes < "$metrics" || true
               content_type="$(awk 'BEGIN { IGNORECASE=1 } /^content-type:/ { value=$0 } END { print value }' "$headers")"
               cache_control="$(awk 'BEGIN { IGNORECASE=1 } /^cache-control:/ { value=$0 } END { print value }' "$headers")"
               header_hash="$(shasum -a 256 "$headers" | awk '{ print $1 }')"

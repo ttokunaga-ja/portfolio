@@ -1,4 +1,4 @@
-// Cloudflare Pages Functions middleware.
+import { proxyAuth } from "./auth.js";
 //
 // Locale is carried in the URL (`/` = Japanese, `/en/...` = English). This
 // middleware only personalizes the bare root `/`: returning visitors whose
@@ -104,3 +104,11 @@ export async function onRequest(context) {
 
   return next();
 }
+
+export default {
+  fetch(request, env) {
+    const { pathname } = new URL(request.url);
+    if (pathname === "/__/auth" || pathname.startsWith("/__/auth/")) return proxyAuth(request);
+    return onRequest({ request, next: () => env.ASSETS.fetch(request) });
+  }
+};

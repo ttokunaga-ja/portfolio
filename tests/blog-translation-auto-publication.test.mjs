@@ -161,14 +161,14 @@ test("no-op translation completions cannot cancel provenance-approved build or d
   assert.match(jobs.build, /^    if: \$\{\{ needs\.provenance\.outputs\.proceed == 'true' \}\}$/m);
   assert.match(
     jobs.build,
-    /^    concurrency:\n      group: cloudflare-pages-build-\$\{\{ github\.ref \}\}\n      cancel-in-progress: true$/m
+    /^    concurrency:\n      group: cloudflare-workers-build-\$\{\{ github\.ref \}\}\n      cancel-in-progress: true$/m
   );
   // A deployment only enters its separate group after its approved build succeeds.
   assert.match(jobs.deploy, /^    needs: build$/m);
   assert.match(jobs.deploy, /^    if: \$\{\{ github\.ref == 'refs\/heads\/main' \}\}$/m);
   assert.match(
     jobs.deploy,
-    /^    concurrency:\n      group: cloudflare-pages-deploy-\$\{\{ github\.ref \}\}\n      cancel-in-progress: true$/m
+    /^    concurrency:\n      group: cloudflare-workers-deploy-\$\{\{ github\.ref \}\}\n      cancel-in-progress: false$/m
   );
 });
 

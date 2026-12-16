@@ -1,3 +1,4 @@
+import { AdSlot } from "../AdSlot";
 import OpenInNewRoundedIcon from "@mui/icons-material/OpenInNewRounded";
 import { Box, Button, Card, Chip, Container, Divider, Link, Stack, Typography } from "@mui/material";
 import React from "react";
@@ -196,6 +197,7 @@ function ArticleDetailPage({
             </Stack>
           </Box>
         </Box>
+        {entry.collection === "blog" && <AdSlot />}
       </Container>
     </>
   );

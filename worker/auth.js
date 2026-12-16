@@ -18,7 +18,7 @@ function rewriteLocation(headers, requestUrl) {
   headers.set("Location", proxied.toString());
 }
 
-export async function onRequest({ request }) {
+export async function proxyAuth(request) {
   const response = await fetch(proxiedAuthUrl(request.url), {
     method: request.method,
     headers: request.headers,

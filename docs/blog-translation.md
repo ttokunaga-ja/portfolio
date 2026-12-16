@@ -1,6 +1,6 @@
 # Incremental English blog translation
 
-The Japanese mirror remains the source of truth. The optional `.github/workflows/translate-blog.yml` workflow records generated English in a **bot audit PR**. With explicitly authorized automatic publication enabled, it publishes only the validated generated-data commit and starts the existing production checks; otherwise the PR stays a draft. The normal Cloudflare Pages workflow stays independent, so quota exhaustion, a missing key, or a translation failure cannot block Japanese publication.
+The Japanese mirror remains the source of truth. The optional `.github/workflows/translate-blog.yml` workflow records generated English in a **bot audit PR**. With explicitly authorized automatic publication enabled, it publishes only the validated generated-data commit and starts the existing production checks; otherwise the PR stays a draft. The normal Cloudflare Workers workflow stays independent, so quota exhaustion, a missing key, or a translation failure cannot block Japanese publication.
 
 ## Initial scope and privacy
 

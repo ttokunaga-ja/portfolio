@@ -6,6 +6,7 @@ test-results
 src/generated/content.generated.ts
 src/generated/content-details/
 .wrangler
+.cloudflare
 .playwright-mcp
 .accessibility-reports
 .DS_Store

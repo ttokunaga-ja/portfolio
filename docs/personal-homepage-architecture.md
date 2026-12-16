@@ -54,7 +54,7 @@
 
 | 領域             | 採用技術                  | 役割                                         |
 | ---------------- | ------------------------- | -------------------------------------------- |
-| 個人ホームページ | Cloudflare Pages          | 静的ページ配信、APIキー管理UI                |
+| 個人ホームページ | Cloudflare Workers        | 静的ページ配信、APIキー管理UI                |
 | UI               | React, TypeScript, MUI    | 既存ポートフォリオUIの拡張                   |
 | 認証             | Firebase Auth, Google SSO | APIキー取得時だけ本人確認                    |
 | 共通バックエンド | Cloud Run, Go             | `trialAuth` として別の非公開リポジトリで管理 |
@@ -64,7 +64,7 @@
 | SEO              | sitemap.xml, robots.txt   | 検索エンジン向けメタデータ                   |
 | AI検索対策       | llms.txt, Markdown pages  | AIエージェント向けの読みやすい情報源         |
 
-Cloudflare Pages Functions / Workers は、この設計では共通認証基盤として使わない。Firebase Admin SDK、APIキー検証、日次クレジット消費、Firestore 更新を `trialAuth` に集約し、Cloudflare Pages は静的配信とクライアントUIに限定する。
+Cloudflare Workers は、この設計では共通認証基盤として使わない。Firebase Admin SDK、APIキー検証、日次クレジット消費、Firestore 更新を `trialAuth` に集約し、Cloudflare Workers は静的配信とクライアントUIに限定する。
 
 ## リポジトリ構成
 
@@ -89,7 +89,7 @@ Cloud Run service name は lowercase が扱いやすいため、実行環境名�
 ```mermaid
 flowchart LR
   user["User"]
-  pages["Cloudflare Pages\nportfolio"]
+  pages["Cloudflare Workers\nportfolio"]
   firebase["Firebase Auth\nGoogle SSO"]
   trialAuth["Cloud Run\ntrial-auth-api\nprivate repo: trialAuth"]
   firestore["Firestore\nusers / apiKeys / dailyCredits"]
@@ -109,9 +109,9 @@ flowchart LR
 
 ## 境界
 
-### Cloudflare Pages
+### Cloudflare Workers
 
-Cloudflare Pages は静的サイトを配信する。
+Cloudflare Workers は静的サイトを配信する。
 
 - プロフィール、経歴、スキル、制作物、研究、連絡先は静的HTMLとして配信する。
 - 技術ブログ、プロジェクト詳細、Markdown 版ページ、`llms.txt` も静的ファイルとして配信する。
@@ -314,7 +314,7 @@ AI APIなど外部APIのコストが発生する
 ```mermaid
 sequenceDiagram
   participant U as User
-  participant P as Cloudflare Pages
+  participant P as Cloudflare Workers
   participant F as Firebase Auth
   participant A as trialAuth
   participant D as Firestore
@@ -490,7 +490,7 @@ sequenceDiagram
 
 ## trialAuth 公開API仕様
 
-公開APIは Cloudflare Pages の APIキー管理UIから呼ばれる。すべてのエンドポイントで `Authorization: Bearer <Firebase ID token>` を必須とする。
+公開APIは Cloudflare Workers の APIキー管理UIから呼ばれる。すべてのエンドポイントで `Authorization: Bearer <Firebase ID token>` を必須とする。
 
 ### POST /api/keys
 
@@ -703,11 +703,11 @@ http://localhost:<dev-port>
 
 開発用 origin は環境変数で分け、本番環境には本番 origin だけを入れる。
 
-Cloudflare Pages 側の CSP では Firebase Auth、`trialAuth`、必要な静的アセットの接続先だけを許可する。APIキーや ID token をログ出力しないため、クライアントエラー収集を導入する場合もリクエストヘッダーを送信対象から除外する。
+Cloudflare Workers 側の CSP では Firebase Auth、`trialAuth`、必要な静的アセットの接続先だけを許可する。APIキーや ID token をログ出力しないため、クライアントエラー収集を導入する場合もリクエストヘッダーを送信対象から除外する。
 
 ## 環境変数
 
-### Cloudflare Pages
+### Cloudflare Workers
 
 ```txt
 VITE_FIREBASE_API_KEY
@@ -743,12 +743,13 @@ NEON_DATABASE_URL
 
 ### ホームページ
 
-既存の Cloudflare Pages Direct Upload を継続する。
+GitHub Actions で静的ページと Worker を一度だけビルドし、検証済み成果物を配信する。
 
 ```txt
 GitHub Actions
   pnpm build
-  wrangler pages deploy dist
+  pnpm build:worker
+  cd worker && ../node_modules/.bin/cf deploy --prebuilt
 ```
 
 ### trialAuth

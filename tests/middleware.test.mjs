@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { localeFromAcceptLanguage, onRequest } from "../functions/_middleware.js";
+import { localeFromAcceptLanguage, onRequest } from "../worker/index.js";
 
 test("Accept-Language ignores q=0 languages", () => {
   assert.equal(localeFromAcceptLanguage("en;q=0, ja;q=0.8"), "ja");
@@ -97,4 +97,18 @@ test("onRequest leaves malformed and legitimate image paths untouched", async ()
     const input = context(url);
     assert.equal(await onRequest(input), input.nextResponse, url);
   }
+});
+
+test("Worker serves static content through ASSETS and proxies Firebase auth redirects", async (t) => {
+  const { default: worker } = await import("../worker/index.js");
+  const env = { ASSETS: { fetch: () => new Response("static") } };
+  const origin = "https://takumi-tokunaga.com";
+  assert.equal(await (await worker.fetch(new Request(origin + "/blog/"), env)).text(), "static");
+  t.mock.method(globalThis, "fetch", async (url, options) => {
+    assert.equal(url, "https://authapi-tt-20260607.firebaseapp.com/__/auth/handler?test=1");
+    assert.equal(options.redirect, "manual");
+    return Response.redirect("https://authapi-tt-20260607.firebaseapp.com/__/auth/next");
+  });
+  const response = await worker.fetch(new Request(origin + "/__/auth/handler?test=1"), env);
+  assert.equal(response.headers.get("Location"), origin + "/__/auth/next");
 });

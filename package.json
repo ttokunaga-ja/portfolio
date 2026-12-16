@@ -11,6 +11,7 @@
     "dev": "node scripts/check-blog-freshness.mjs && pnpm build:content && vite --host 127.0.0.1",
     "build": "pnpm build:content && pnpm build:client && pnpm build:ssr && node scripts/prerender.mjs && node scripts/build-ai-search.mjs && node scripts/build-sitemap.mjs",
     "build:content": "node scripts/build-content.mjs",
+    "build:worker": "vite build --config vite.worker.config.ts",
     "build:client": "vite build",
     "build:ssr": "vite build --config vite.ssr.config.ts",
     "preview": "node scripts/check-blog-freshness.mjs && pnpm build && vite preview --host 127.0.0.1",
@@ -55,6 +56,7 @@
     "sharp": "0.35.5",
     "typescript": "^6.0.3",
     "vite": "^8.2.2",
-    "wrangler": "^4.149.0"
+    "cf": "1.1.0",
+    "@cloudflare/vite-plugin": "2.1.1"
   }
 }
