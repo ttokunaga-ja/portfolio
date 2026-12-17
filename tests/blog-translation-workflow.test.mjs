@@ -630,3 +630,40 @@ test("pending generated English is revalidated after a main race without repeati
   succeeds(f.run("bundle-translation"));
   assert.match(fs.readFileSync(f.env.GITHUB_OUTPUT, "utf8"), /has_changes=true/);
 });
+
+test("translation preflight respects the newest review decision before installing anything", (t) => {
+  const f = fixture(t);
+  const gate = workflow.split("  review:\n")[1]?.split("  reserve:\n")[0];
+  assert.ok(gate);
+  assert.match(gate, /pull-requests: read/);
+  assert.doesNotMatch(gate, /uses:|pnpm|secrets\.|: write/);
+  assert.match(workflow, /reserve:\n    needs: review[\s\S]*?needs.review.outputs.active == 'true'/);
+  const script = gate.split("run: |\n")[1];
+  for (const [states, active] of [
+    [[], true],
+    [
+      [
+        { number: 33, state: "CLOSED", mergedAt: null },
+        { number: 29, state: "MERGED", mergedAt: "date" }
+      ],
+      false
+    ],
+    [
+      [
+        { number: 33, state: "CLOSED", mergedAt: null },
+        { number: 34, state: "OPEN", mergedAt: null }
+      ],
+      true
+    ],
+    [[{ number: 34, state: "MERGED", mergedAt: "date" }], true]
+  ]) {
+    fs.writeFileSync(f.env.GITHUB_OUTPUT, "");
+    const result = spawnSync("bash", ["-ec", script], {
+      env: { ...f.env, GH_TEST_PRS: JSON.stringify(states) },
+      encoding: "utf8"
+    });
+    succeeds(result);
+    assert.equal(fs.readFileSync(f.env.GITHUB_OUTPUT, "utf8").trim(), `active=${active}`);
+  }
+  assert.notEqual(spawnSync("bash", ["-ec", script], { env: { ...f.env, GH_TEST_PRS: "invalid" } }).status, 0);
+});

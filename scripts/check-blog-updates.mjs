@@ -24,10 +24,8 @@ async function htmlFor(route) {
   return response.text();
 }
 
-// Production verifies the newest article; local builds verify every mirrored article.
-const selectedFiles = origin ? files.slice(0, 1) : files;
 const listing = await htmlFor("/blog/");
-for (const file of selectedFiles) {
+async function verifyArticle(file) {
   const slug = file.slice(0, -3);
   const route = `/blog/${slug}/`;
   const { data } = parseFrontmatter(await readFile(join(articlesDir, file), "utf8"));
@@ -37,4 +35,9 @@ for (const file of selectedFiles) {
   // The generated page may include whitespace before the tag's closing slash.
   assert.ok(html.includes(canonical.slice(0, -2)), `Wrong blog page for ${slug}`);
 }
-console.log(`Blog update check: ${selectedFiles.length} articles verified (${origin ?? "local dist"}).`);
+// A title, body or image edit does not change the date in an older slug.
+const batchSize = 4;
+for (let i = 0; i < files.length; i += batchSize) {
+  await Promise.all(files.slice(i, i + batchSize).map(verifyArticle));
+}
+console.log(`Blog update check: ${files.length} articles verified (${origin ?? "local dist"}).`);

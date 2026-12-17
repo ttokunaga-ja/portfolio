@@ -85,6 +85,10 @@ The schedule is inactive while this feature exists only in a PR: [GitHub schedul
 
 ## Draft branch, permissions, and human edits
 
+A closed, unmerged translation PR pauses the English pilot. A read-only check of the latest PR runs before dependency installation. In this state a run records the pause and skips reservation, translation and publication. Reopening the bot draft allows the normal review checks to run again. A failed GitHub query is an error, never permission to translate. The existing preparation and publication checks still reject a PR closed during a run.
+
+Japanese publication runs independently on pushes to main, including updates from the Zenn mirror. A translation run without a publication cannot supersede that deployment.
+
 The stable branch is `automation/blog-en-translation`. Runs are serialized rather than cancelled midway through an API call. The reservation, read-only API, and publication jobs use trusted `main` code and can reuse generated files from an untouched, bot-authored draft. It validates the exact paths and regular file modes. The API job never checks out or executes code from the generated branch. Write jobs load their trusted helper before switching branches and execute no generated content.
 
 Before bundling, a separate step without the Gemini secret runs lint, typecheck, unit tests, build, blog verification, performance budgets, browser accessibility tests and all-route Lighthouse. The separate publisher receives only a same-run data artifact, verifies its allowlisted paths and SHA-256 digests, and never executes generated Markdown. It has no Gemini secret. It checks that `main` still matches the source snapshot and that the draft head has not changed, merges current `main` into the draft when needed, and uses an ordinary fast-forward push. There are no force pushes.

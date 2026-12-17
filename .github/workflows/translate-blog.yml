@@ -37,9 +37,33 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
-  reserve:
-    name: Persist bounded attempts before accessing the API
+  review:
+    name: Check whether English translation is paused
     if: ${{ github.ref == 'refs/heads/main' && vars.BLOG_TRANSLATION_ENABLED == 'true' && vars.BLOG_TRANSLATION_ALLOW_API == '1' && vars.BLOG_TRANSLATION_FREE_TIER_CONFIRMED == '1' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 2
+    permissions:
+      pull-requests: read
+    outputs:
+      active: ${{ steps.decision.outputs.active }}
+    steps:
+      - id: decision
+        env:
+          GH_TOKEN: ${{ github.token }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          prs=$(gh pr list --repo "$GITHUB_REPOSITORY" --head automation/blog-en-translation --base main --state all --limit 100 --json number,state,mergedAt)
+          active=$(jq -r 'if type != "array" then error("Invalid PR list") else (max_by(.number) | (. == null or .state == "OPEN" or .state == "MERGED")) end' <<< "$prs")
+          if [[ "$active" == false ]]; then
+            echo "::notice::English translation paused by the last PR review. Japanese blog deployment is independent."
+          fi
+          echo "active=$active" >> "$GITHUB_OUTPUT"
+
+  reserve:
+    needs: review
+    name: Persist bounded attempts before accessing the API
+    if: ${{ needs.review.outputs.active == 'true' && github.ref == 'refs/heads/main' && vars.BLOG_TRANSLATION_ENABLED == 'true' && vars.BLOG_TRANSLATION_ALLOW_API == '1' && vars.BLOG_TRANSLATION_FREE_TIER_CONFIRMED == '1' }}
     runs-on: ubuntu-latest
     timeout-minutes: 10
     outputs:

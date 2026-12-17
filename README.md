@@ -55,8 +55,7 @@ configuring a Gemini key or enabling transmission. `node scripts/translate-blog.
 is offline and inventories only the reviewed pilot articles.
 
 Run `pnpm check:blog` after building to verify every mirrored blog article and
-its listing link. Deployment smoke tests also check the latest blog article
-against the expected canonical URL.
+its listing link. Deployment smoke tests verify the listing and canonical URL of every Japanese article, including edits to older posts. Requests run in bounded batches. English translation can pause independently of Japanese publication.
 
 Example project frontmatter:
 
