@@ -67,19 +67,3 @@ test("production checks older articles even when the latest page is correct", as
     /Wrong blog page for 2025-old/
   );
 });
-
-test("a first-party article must point to its own public URL", async (t) => {
-  const root = await mkdtemp(join(tmpdir(), "native-blog-"));
-  t.after(() => rm(root, { recursive: true, force: true }));
-  await mkdir(join(root, "content/ja/blog"), { recursive: true });
-  await mkdir(join(root, "content/ja/notes"), { recursive: true });
-  await mkdir(join(root, "dist/blog/note"), { recursive: true });
-  await writeFile(join(root, "content/ja/notes/note.md"), '---\ntitle: "Note"\n---\nBody');
-  await writeFile(join(root, "dist/blog/index.html"), '<a href="/blog/note/">Note</a>');
-  const page = join(root, "dist/blog/note/index.html");
-  const run = () => promisify(execFile)(process.execPath, [checkScript], { cwd: root });
-  await writeFile(page, '<link rel="canonical" href="https://takumi-tokunaga.com/blog/note/">');
-  await run();
-  await writeFile(page, '<link rel="canonical" href="https://takumi-tokunaga.com/">');
-  await assert.rejects(run(), /Wrong blog page/);
-});

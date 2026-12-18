@@ -43,9 +43,7 @@ Markdown files live under `content/{ja,en}/{research,awards,projects,experience,
 Each file begins with frontmatter and an `## Abstract` section. List pages read the frontmatter `abstract` field, while detail pages render the Markdown body during the build.
 Blog Markdown supports `[^note]` references and `[^note]:` definitions; linked footnotes render at the end of the article. Link and raw HTML safety checks also cover footnote contents.
 
-Write original Japanese posts in `content/ja/notes`. They share the public blog routes with mirrored posts and must have unique slugs. The build derives blog excerpts from the body.
-
-Mirrored blog posts are generated from the sibling `zenn-content` repository. Do not edit
+Blog posts are generated from the sibling `zenn-content` repository. Do not edit
 `content/ja/blog` or `public/images/blog` directly; they are mirrored on the next
 `zenn-content` push.
 
@@ -130,4 +128,4 @@ See [the deployment and rollback runbook](docs/deployment-and-rollback.md) for t
 
 ## AdSense
 
-Set the repository variable `VITE_ADSENSE_SLOT` to the ten-digit unit ID. The default is an inert placement on original posts only. Keep `VITE_ADSENSE_ENABLED=false` during site review. Enabling it requires a new deployment after approval, regional validation of the Google consent and opt-out messages, and a check of the CSP and ad placement. Never enable it on syndicated posts or input forms.
+The GitHub repository variable `VITE_ADSENSE_SLOT` identifies the manual unit below Japanese blog posts. Keep `VITE_ADSENSE_ENABLED=false` during review. An ID alone creates only an inert template. Before enabling delivery, confirm site approval, eligibility of the mirrored articles, consent and opt-out behavior in applicable regions, and CSP and placement on desktop and mobile.

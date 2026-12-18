@@ -24,7 +24,7 @@ function PrivacyPage() {
           },
           {
             title: "広告について",
-            body: "このサイトでは Google AdSense などの広告配信サービスを利用する場合があります。広告配信事業者は Cookie や類似技術を使い、利用者の過去のアクセス情報に基づいて広告を表示することがあります。広告を有効にした独自記事では、対象地域に応じて記事末尾から同意の変更・撤回や米国州法に基づくデータの販売・共有の拒否ができます。広告のパーソナライズ設定は Google の広告設定から変更できます。"
+            body: "このサイトでは Google AdSense などの広告配信サービスを利用する場合があります。広告配信事業者は Cookie や類似技術を使い、利用者の過去のアクセス情報に基づいて広告を表示することがあります。広告を有効にした日本語のブログ記事では、対象地域に応じて記事末尾から同意の変更・撤回や米国州法に基づくデータの販売・共有の拒否ができます。広告のパーソナライズ設定は Google の広告設定から変更できます。"
           },
           {
             title: "問い合わせ",
@@ -50,7 +50,7 @@ function PrivacyPage() {
           },
           {
             title: "Advertising",
-            body: "This site may use advertising services such as Google AdSense. Advertising providers may use cookies or similar technologies to show ads based on previous access information. On original posts with ads enabled, regional controls below the article let you change or withdraw consent or opt out of sale or sharing under applicable US state laws. Ad personalization can be managed through Google's ad settings."
+            body: "This site may use advertising services such as Google AdSense. Advertising providers may use cookies or similar technologies to show ads based on previous access information. On Japanese blog posts with ads enabled, regional controls below the article let you change or withdraw consent or opt out of sale or sharing under applicable US state laws. Ad personalization can be managed through Google's ad settings."
           },
           {
             title: "Contact",

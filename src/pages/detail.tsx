@@ -197,7 +197,7 @@ function ArticleDetailPage({
             </Stack>
           </Box>
         </Box>
-        {entry.collection === "blog" && !sourceUrl && !isAiTranslation && <AdSlot />}
+        {entry.collection === "blog" && locale === "ja" && <AdSlot />}
       </Container>
     </>
   );

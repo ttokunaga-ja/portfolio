@@ -93,7 +93,7 @@ export const resources = {
         experienceTitle: "経歴",
         experienceLead: "所属先や活動期間がわかるよう、経歴を時系列でまとめています。",
         blogTitle: "技術ブログ",
-        blogLead: "このサイトと公開ツールの開発記録、Zennで発表した技術・研究記事を掲載しています。",
+        blogLead: "Zennで公開した技術・研究・個人開発に関する記事を掲載しています。",
         skillsTitle: "技術スキル",
         skillsLead: "開発や研究で扱った技術を、関連するプロジェクトや記事とともに紹介します。",
         contactTitle: "お問い合わせ",
@@ -215,8 +215,7 @@ export const resources = {
         experienceTitle: "Experience",
         experienceLead: "Experience is organized by institution and period.",
         blogTitle: "Blog",
-        blogLead:
-          "Development notes from this site and its tools, alongside technical and research articles from Zenn.",
+        blogLead: "Articles on technology, research, and independent development, originally published on Zenn.",
         skillsTitle: "Skills",
         skillsLead: "Technologies I use in software development and research, with related projects and articles.",
         contactTitle: "Contact",
