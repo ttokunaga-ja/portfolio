@@ -14,6 +14,7 @@ permissions:
   contents: read
 
 env:
+  VITE_ADSENSE_ENABLED: ${{ vars.VITE_ADSENSE_ENABLED }}
   VITE_ADSENSE_SLOT: ${{ vars.VITE_ADSENSE_SLOT }}
   FORCE_JAVASCRIPT_ACTIONS_TO_NODE24: true
   PORTFOLIO_SITE_ORIGIN: https://takumi-tokunaga.com
@@ -86,11 +87,11 @@ jobs:
       - name: Unit tests
         run: pnpm test:unit
       - name: Allow manual AdSense units only when configured
-        if: vars.VITE_ADSENSE_SLOT != ''
+        if: vars.VITE_ADSENSE_ENABLED == 'true'
         run: |
           [[ "$VITE_ADSENSE_SLOT" =~ ^[0-9]{10}$ ]]
-          sed -i -e 's|script-src |script-src https://pagead2.googlesyndication.com https://ep2.adtrafficquality.google |' \
-            -e 's|frame-src |frame-src https://googleads.g.doubleclick.net https://tpc.googlesyndication.com https://ep2.adtrafficquality.google |' \
+          sed -i -e 's|script-src |script-src https://pagead2.googlesyndication.com https://fundingchoicesmessages.google.com https://ep2.adtrafficquality.google |' \
+            -e 's|frame-src |frame-src https://googleads.g.doubleclick.net https://tpc.googlesyndication.com https://fundingchoicesmessages.google.com https://ep2.adtrafficquality.google |' \
             public/_headers
       - name: Build the deployment artifact
         run: pnpm build

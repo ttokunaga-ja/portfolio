@@ -552,7 +552,8 @@ await mkdir(detailsDir, { recursive: true });
 
 for (const file of files) {
   const normalized = relative(contentDir, file).replaceAll("\\", "/");
-  const [locale, collection] = normalized.split("/");
+  const [locale, folder] = normalized.split("/");
+  const collection = locale === "ja" && folder === "notes" ? "blog" : folder;
   if (!locales.has(locale) || !collections.has(collection)) {
     throw new Error(`Unexpected content path: ${normalized}`);
   }
@@ -560,7 +561,10 @@ for (const file of files) {
   const raw = await readFile(file, "utf8");
   const parsed = parseFrontmatter(raw);
   const data = parsed.data;
-  const slug = toSlug(file, collection);
+  const slug = toSlug(file, folder);
+  if (entries.some((entry) => entry.slug === slug && entry.collection === collection && entry.locale === locale)) {
+    throw new Error("Duplicate content route: " + normalized);
+  }
   const context = { collection, locale, slug, normalized };
   const translation = await getBlogTranslationEligibility({ contentDir, ...context, data, body: parsed.content });
   if (!translation.eligible) {

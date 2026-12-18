@@ -9,11 +9,15 @@ const root = process.cwd();
 const originIndex = process.argv.indexOf("--origin");
 const origin = originIndex < 0 ? null : process.argv[originIndex + 1];
 if (originIndex >= 0 && !origin) throw new Error("--origin requires a URL");
-const articlesDir = join(root, "content/ja/blog");
-const files = (await readdir(articlesDir))
-  .filter((file) => file.endsWith(".md"))
-  .sort()
-  .reverse();
+const files = [];
+for (const folder of ["blog", "notes"]) {
+  const dir = join(root, "content/ja", folder);
+  const articles = await readdir(dir).catch((error) => {
+    if (folder === "notes" && error.code === "ENOENT") return [];
+    throw error;
+  });
+  for (const file of articles.filter((name) => name.endsWith(".md"))) files.push({ folder, file });
+}
 assert.ok(files.length > 0, "No blog articles to verify");
 
 async function htmlFor(route) {
@@ -25,13 +29,18 @@ async function htmlFor(route) {
 }
 
 const listing = await htmlFor("/blog/");
-async function verifyArticle(file) {
+async function verifyArticle({ folder, file }) {
   const slug = file.slice(0, -3);
   const route = `/blog/${slug}/`;
-  const { data } = parseFrontmatter(await readFile(join(articlesDir, file), "utf8"));
+  const { data } = parseFrontmatter(await readFile(join(root, "content/ja", folder, file), "utf8"));
   assert.ok(listing.includes(`href="${route}"`), `Blog listing is missing ${slug}`);
   const html = await htmlFor(route);
-  const canonical = renderToStaticMarkup(createElement("link", { rel: "canonical", href: String(data.canonicalUrl) }));
+  const canonical = renderToStaticMarkup(
+    createElement("link", {
+      rel: "canonical",
+      href: folder === "notes" ? `https://takumi-tokunaga.com${route}` : String(data.canonicalUrl)
+    })
+  );
   // The generated page may include whitespace before the tag's closing slash.
   assert.ok(html.includes(canonical.slice(0, -2)), `Wrong blog page for ${slug}`);
 }
