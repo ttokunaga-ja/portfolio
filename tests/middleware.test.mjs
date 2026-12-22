@@ -1,6 +1,44 @@
 import test from "node:test";
 import assert from "node:assert/strict";
+import config from "../worker/cloudflare.config.ts";
 import { localeFromAcceptLanguage, onRequest } from "../worker/index.js";
+
+test("static routing excludes HTML, safe images, and metadata while retaining Worker paths", () => {
+  const { runWorkerFirst, notFoundHandling } = config.worker.assets;
+  const assetRules = runWorkerFirst
+    .filter((rule) => rule.startsWith("!"))
+    .map((rule) => new RegExp(`^${rule.slice(1).split("*").map(RegExp.escape).join(".*")}$`));
+  const assetsFirst = (pathname) => assetRules.some((rule) => rule.test(pathname));
+
+  assert.equal(notFoundHandling, "404-page");
+  assert.ok(runWorkerFirst.includes("/*"));
+  for (const pathname of [
+    "/assets/app.js",
+    "/blog/",
+    "/blog/article/",
+    "/en/",
+    "/en/blog/article/",
+    "/research/example/",
+    "/images/blog/example/image.webp",
+    "/sitemap.xml"
+  ]) {
+    assert.ok(assetsFirst(pathname), pathname);
+  }
+  for (const pathname of [
+    "/",
+    "/__/auth",
+    "/__/auth/",
+    "/__/auth/handler",
+    "/blog/article.md",
+    "/en/blog/article.md",
+    "/images/experience/rione/rione_expo_pass.JPG",
+    "//images//experience/rione/rione_expo_pass.JPG",
+    "/%69mages%2Fexperience%2Frione%2Frione_expo_pass%2EJPG",
+    "/IMAGES/EXPERIENCE/MARUGAME-KYUDO-CLUB/MARUGAME-KYUDO-CLUB_FAREWELL.WEBP"
+  ]) {
+    assert.ok(!assetsFirst(pathname), pathname);
+  }
+});
 
 test("Accept-Language ignores q=0 languages", () => {
   assert.equal(localeFromAcceptLanguage("en;q=0, ja;q=0.8"), "ja");

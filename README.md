@@ -37,6 +37,8 @@ PORTFOLIO_SITE_ORIGIN=https://takumi-tokunaga.com pnpm build
 
 ## Content
 
+Cloudflare serves the trailing-slash section pages, hashed assets, selected image directories, and public metadata directly from Static Assets. The Worker handles language negotiation at `/`, Firebase auth, the canonical headers on generated Markdown, and retired experience-image URLs. The asset rules retain the custom 404 page.
+
 The Worker applies canonical links, noindex and cache headers to generated Markdown using the build manifest. Static `_headers` must stay within 100 rules regardless of article count.
 
 Markdown files live under `content/{ja,en}/{research,awards,projects,experience,blog}`.
