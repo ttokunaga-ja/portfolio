@@ -229,7 +229,7 @@ function Layout({ children, locale, route }: { children: React.ReactNode; locale
                   objectFit: "contain"
                 }}
               />
-              <Typography component="span" fontWeight={800}>
+              <Typography component="span" sx={{ fontWeight: 800 }}>
                 Takumi Tokunaga
               </Typography>
             </Link>
@@ -330,14 +330,16 @@ function Layout({ children, locale, route }: { children: React.ReactNode; locale
         anchor="left"
         open={isMenuOpen}
         onClose={() => closeMenu(true)}
-        PaperProps={{
-          sx: {
-            width: 300,
-            maxWidth: "84vw",
-            top: appBarHeight,
-            height: appBarHeight ? `calc(100% - ${appBarHeight}px)` : "100%",
-            borderTopRightRadius: 8,
-            borderBottomRightRadius: 8
+        slotProps={{
+          paper: {
+            sx: {
+              width: 300,
+              maxWidth: "84vw",
+              top: appBarHeight,
+              height: appBarHeight ? `calc(100% - ${appBarHeight}px)` : "100%",
+              borderTopRightRadius: 8,
+              borderBottomRightRadius: 8
+            }
           }
         }}
         sx={{ "& .MuiBackdrop-root": { top: appBarHeight } }}
@@ -402,11 +404,8 @@ function Layout({ children, locale, route }: { children: React.ReactNode; locale
           <Stack
             direction={{ xs: "column", sm: "row" }}
             spacing={1.5}
-            alignItems="center"
-            justifyContent="center"
-            textAlign="center"
+            sx={{ alignItems: "center", justifyContent: "center", textAlign: "center", flexWrap: "wrap" }}
             useFlexGap
-            flexWrap="wrap"
           >
             <Typography color="text.secondary" aria-label="Copyright Takumi Tokunaga">
               ©

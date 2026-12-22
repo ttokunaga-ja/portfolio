@@ -6,7 +6,7 @@
   "engines": {
     "node": ">=24"
   },
-  "packageManager": "pnpm@11.0.8",
+  "packageManager": "pnpm@12.30.1",
   "scripts": {
     "dev": "node scripts/check-blog-freshness.mjs && pnpm build:content && vite --host 127.0.0.1",
     "build": "pnpm build:content && pnpm build:client && pnpm build:ssr && node scripts/prerender.mjs && node scripts/build-ai-search.mjs && node scripts/build-sitemap.mjs",
@@ -30,33 +30,33 @@
   "dependencies": {
     "@emotion/react": "^11.14.0",
     "@emotion/styled": "^11.14.1",
-    "@mui/icons-material": "6.5.0",
-    "@mui/material": "6.5.0",
-    "firebase": "^12.19.0",
-    "i18next": "^26.4.2",
-    "react": "^19.3.0",
-    "react-dom": "^19.3.0",
-    "react-i18next": "^17.0.12"
+    "@mui/icons-material": "9.6.0",
+    "@mui/material": "9.6.0",
+    "firebase": "^13.5.1",
+    "i18next": "^27.2.16",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "react-i18next": "^18.0.4"
   },
   "devDependencies": {
-    "@playwright/test": "^1.63.0",
-    "@types/node": "^24.19.1",
-    "@types/react": "^19.3.0",
+    "@playwright/test": "^1.66.1",
+    "@types/node": "^26.6.12",
+    "@types/react": "^19.3.4",
     "@types/react-dom": "^19.3.0",
-    "@typescript-eslint/parser": "^8.67.0",
-    "@vitejs/plugin-react": "6.1.1",
-    "axe-core": "^4.13.0",
-    "chrome-launcher": "^1.2.1",
+    "@typescript-eslint/parser": "^8.76.0",
+    "@vitejs/plugin-react": "6.3.1",
+    "axe-core": "^4.14.1",
+    "chrome-launcher": "^1.2.3",
     "eslint": "^9.39.5",
     "eslint-plugin-jsx-a11y": "^6.10.2",
-    "lighthouse": "^13.5.0",
-    "marked": "^18.0.14",
+    "lighthouse": "^13.9.1",
+    "marked": "^18.4.2",
     "marked-footnote": "1.4.0",
-    "prettier": "^3.9.10",
-    "sharp": "0.35.5",
+    "prettier": "^3.10.3",
+    "sharp": "0.35.6",
     "typescript": "^6.0.3",
-    "vite": "^8.2.2",
-    "cf": "1.1.0",
-    "@cloudflare/vite-plugin": "2.1.1"
+    "vite": "^8.4.4",
+    "cf": "1.2.0",
+    "@cloudflare/vite-plugin": "2.2.0"
   }
 }

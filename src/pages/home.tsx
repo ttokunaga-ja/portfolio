@@ -106,8 +106,8 @@ export default function HomeRoute({ locale }: RoutePageProps) {
                   }}
                 />
                 <Box component="article">
-                  <Stack direction="row" spacing={1.5} alignItems="baseline" sx={{ mb: 0.8 }}>
-                    <Typography variant="overline" color="primary" fontWeight={700}>
+                  <Stack direction="row" spacing={1.5} sx={{ alignItems: "baseline", mb: 0.8 }}>
+                    <Typography variant="overline" color="primary" sx={{ fontWeight: 700 }}>
                       {t(`nav.${entry.collection}`)}
                     </Typography>
                     {date && (

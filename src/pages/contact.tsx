@@ -117,7 +117,7 @@ function ContactPage() {
               const content = (
                 <>
                   <Box sx={{ color: "primary.main", display: "grid", placeItems: "center" }}>{contact.icon}</Box>
-                  <Typography fontWeight={800}>{contact.label}</Typography>
+                  <Typography sx={{ fontWeight: 800 }}>{contact.label}</Typography>
                 </>
               );
 
@@ -415,9 +415,9 @@ function ApiAccessPanel() {
         <Box sx={{ color: "primary.main", display: "grid", placeItems: "center" }}>
           <GoogleIcon />
         </Box>
-        <Stack spacing={0.25} alignItems="center">
-          <Typography fontWeight={800}>{t("action.getApiKey")}</Typography>
-          <Typography variant="body2" color="text.secondary" fontWeight={700}>
+        <Stack spacing={0.25} sx={{ alignItems: "center" }}>
+          <Typography sx={{ fontWeight: 800 }}>{t("action.getApiKey")}</Typography>
+          <Typography variant="body2" color="text.secondary" sx={{ fontWeight: 700 }}>
             {authPreparation === "ready" && !isBusy ? t("action.continueWithGoogle") : apiAccessStatusLabel}
           </Typography>
         </Stack>
@@ -452,7 +452,11 @@ function ApiAccessPanel() {
             <Typography variant="body2">{toast?.message}</Typography>
             {toast?.detail && <Typography variant="body2">{toast.detail}</Typography>}
             {toast?.apiKey && (
-              <Stack direction={{ xs: "column", sm: "row" }} spacing={1} alignItems={{ xs: "stretch", sm: "center" }}>
+              <Stack
+                direction={{ xs: "column", sm: "row" }}
+                spacing={1}
+                sx={{ alignItems: { xs: "stretch", sm: "center" } }}
+              >
                 <Typography
                   component="code"
                   variant="body2"

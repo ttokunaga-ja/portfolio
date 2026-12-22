@@ -88,13 +88,13 @@ function ExperienceTimeline({ entries }: { entries: PortfolioEntry[] }) {
                 textAlign: "right"
               }}
             >
-              <Typography fontWeight={800} sx={{ fontSize: { xs: "0.72rem", md: "0.84rem" } }}>
+              <Typography sx={{ fontWeight: 800, fontSize: { xs: "0.72rem", md: "0.84rem" } }}>
                 {entry.endLabel || entry.endDate || t("label.present")}
               </Typography>
               <Typography aria-hidden="true" sx={{ lineHeight: 1 }}>
                 -
               </Typography>
-              <Typography fontWeight={800} sx={{ fontSize: { xs: "0.72rem", md: "0.84rem" } }}>
+              <Typography sx={{ fontWeight: 800, fontSize: { xs: "0.72rem", md: "0.84rem" } }}>
                 {entry.startLabel || entry.startDate || entry.period || "-"}
               </Typography>
             </Stack>
@@ -132,7 +132,7 @@ function ExperienceTimeline({ entries }: { entries: PortfolioEntry[] }) {
             <Card variant="outlined" sx={{ mb: 2.5 }}>
               <CardActionArea href={hrefFor({ collection: "experience", slug: entry.slug }, locale)}>
                 <Box sx={{ p: { xs: 2.2, md: 3 } }}>
-                  <Stack direction={{ xs: "column", md: "row" }} spacing={1.5} justifyContent="space-between">
+                  <Stack direction={{ xs: "column", md: "row" }} spacing={1.5} sx={{ justifyContent: "space-between" }}>
                     <Box>
                       <Typography variant="h3">{entry.title}</Typography>
                       <Typography color="text.secondary" sx={{ mt: 0.5 }}>
@@ -143,7 +143,7 @@ function ExperienceTimeline({ entries }: { entries: PortfolioEntry[] }) {
                   <Typography color="text.secondary" sx={{ mt: 2 }}>
                     {entry.abstract}
                   </Typography>
-                  <Stack direction="row" spacing={0.8} useFlexGap flexWrap="wrap" sx={{ mt: 2 }}>
+                  <Stack direction="row" spacing={0.8} useFlexGap sx={{ flexWrap: "wrap", mt: 2 }}>
                     {entry.tags.map((tag) => (
                       <Chip key={tag} label={tag} size="small" variant="outlined" />
                     ))}

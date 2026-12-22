@@ -57,7 +57,7 @@ function ArticleListingPage({
       >
         <Container maxWidth="lg" sx={{ py: { xs: 5, md: 7 } }}>
           <Stack spacing={1.5} sx={{ maxWidth: 800 }}>
-            <Typography variant="overline" color="primary" fontWeight={800} letterSpacing="0.12em">
+            <Typography variant="overline" color="primary" sx={{ fontWeight: 800, letterSpacing: "0.12em" }}>
               {collectionLabel}
             </Typography>
             <Typography variant="h1" sx={{ fontSize: "clamp(2.7rem, 6vw, 4.5rem)", lineHeight: 1 }}>
@@ -125,8 +125,8 @@ function ArticleListItem({ entry }: { entry: PortfolioEntry }) {
         }}
       >
         <Stack spacing={1.35} sx={{ minWidth: 0 }}>
-          <Stack direction="row" spacing={1.1} useFlexGap flexWrap="wrap" alignItems="center">
-            <Typography variant="overline" color="primary" fontWeight={800} letterSpacing="0.08em">
+          <Stack direction="row" spacing={1.1} useFlexGap sx={{ flexWrap: "wrap", alignItems: "center" }}>
+            <Typography variant="overline" color="primary" sx={{ fontWeight: 800, letterSpacing: "0.08em" }}>
               {collectionLabel}
             </Typography>
             {metadata && (
@@ -173,7 +173,7 @@ function ArticleListItem({ entry }: { entry: PortfolioEntry }) {
           </Typography>
 
           {entry.tags.length > 0 && (
-            <Stack direction="row" spacing={0.75} useFlexGap flexWrap="wrap">
+            <Stack direction="row" spacing={0.75} useFlexGap sx={{ flexWrap: "wrap" }}>
               {entry.tags.slice(0, 5).map((tag) => (
                 <Chip key={tag} label={tag} size="small" variant="outlined" />
               ))}
@@ -242,8 +242,8 @@ function EntryCard({ entry }: { entry: PortfolioEntry }) {
   return (
     <Card variant="outlined" sx={{ height: "100%" }}>
       <Stack spacing={2} sx={{ p: 2.5, height: "100%" }}>
-        <Stack direction="row" spacing={1} alignItems="center">
-          <Typography variant="overline" color="primary" fontWeight={800}>
+        <Stack direction="row" spacing={1} sx={{ alignItems: "center" }}>
+          <Typography variant="overline" color="primary" sx={{ fontWeight: 800 }}>
             {entry.collection}
           </Typography>
           {entry.publishedAt && (
@@ -268,7 +268,7 @@ function EntryCard({ entry }: { entry: PortfolioEntry }) {
         <Typography color="text.secondary" sx={{ flex: 1 }}>
           {entry.abstract}
         </Typography>
-        <Stack direction="row" spacing={0.8} useFlexGap flexWrap="wrap">
+        <Stack direction="row" spacing={0.8} useFlexGap sx={{ flexWrap: "wrap" }}>
           {entry.tags.slice(0, 4).map((tag) => (
             <Chip key={tag} label={tag} size="small" variant="outlined" />
           ))}

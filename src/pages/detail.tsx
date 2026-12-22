@@ -53,6 +53,12 @@ function ArticleDetailPage({
     })()
   );
 
+  const sourceLabel = isAiTranslation
+    ? t("action.readJapaneseOriginal")
+    : sourceIsZenn
+      ? t("action.readOnZenn")
+      : t("label.source");
+
   return (
     <>
       <Box
@@ -61,7 +67,7 @@ function ArticleDetailPage({
       >
         <Container maxWidth="lg" sx={{ py: { xs: 5, md: 8 } }}>
           <Stack spacing={2.15} sx={{ maxWidth: 1120 }}>
-            <Typography variant="overline" color="primary" fontWeight={800} letterSpacing="0.12em">
+            <Typography variant="overline" color="primary" sx={{ fontWeight: 800, letterSpacing: "0.12em" }}>
               {collectionLabel}
             </Typography>
             <Typography component="h1" variant="h1" sx={{ fontSize: "clamp(2.25rem, 3vw, 3.25rem)", lineHeight: 1.22 }}>
@@ -76,7 +82,7 @@ function ArticleDetailPage({
                 {entry.subtitle}
               </Typography>
             )}
-            <Stack direction="row" spacing={1} useFlexGap flexWrap="wrap" alignItems="center">
+            <Stack direction="row" spacing={1} useFlexGap sx={{ flexWrap: "wrap", alignItems: "center" }}>
               {entry.publishedAt && (
                 <Typography color="text.secondary" sx={{ fontWeight: 700 }}>
                   {t("label.published")} ·{" "}
@@ -109,10 +115,10 @@ function ArticleDetailPage({
             )}
             {entry.tags.length > 0 && (
               <Box>
-                <Typography variant="body2" color="text.secondary" fontWeight={800} sx={{ mb: 1 }}>
+                <Typography variant="body2" color="text.secondary" sx={{ fontWeight: 800, mb: 1 }}>
                   {t("label.topics")}
                 </Typography>
-                <Stack direction="row" spacing={0.8} useFlexGap flexWrap="wrap">
+                <Stack direction="row" spacing={0.8} useFlexGap sx={{ flexWrap: "wrap" }}>
                   {entry.tags.map((tag) => (
                     <Chip key={tag} label={tag} size="small" color="primary" variant="outlined" />
                   ))}
@@ -168,13 +174,9 @@ function ArticleDetailPage({
                         variant="outlined"
                         fullWidth
                         endIcon={<OpenInNewRoundedIcon />}
-                        aria-label={`${isAiTranslation ? t("action.readJapaneseOriginal") : sourceIsZenn ? "Zenn" : t("label.source")} (${t("label.opensInNewTab")})`}
+                        aria-label={`${sourceLabel} (${t("label.opensInNewTab")})`}
                       >
-                        {isAiTranslation
-                          ? t("action.readJapaneseOriginal")
-                          : sourceIsZenn
-                            ? t("action.readOnZenn")
-                            : t("label.source")}
+                        {sourceLabel}
                       </Button>
                     )}
                     {visibleLinks.map((link) => (
@@ -293,7 +295,7 @@ function DetailPage({
                 {entry.subtitle}
               </Typography>
             )}
-            <Stack direction="row" spacing={1} useFlexGap flexWrap="wrap">
+            <Stack direction="row" spacing={1} useFlexGap sx={{ flexWrap: "wrap" }}>
               {entry.period && <Chip label={`${t("label.period")}: ${entry.period}`} />}
               {entry.publishedAt && <Chip label={`${t("label.published")}: ${entry.publishedAt}`} />}
               {entry.updatedAt && <Chip label={`${t("label.updated")}: ${formatTimestamp(entry.updatedAt, locale)}`} />}
@@ -353,7 +355,7 @@ function DetailPage({
             <Typography variant="h4" component="h2">
               {t("label.tags")}
             </Typography>
-            <Stack direction="row" spacing={0.8} useFlexGap flexWrap="wrap" sx={{ mt: 1.5 }}>
+            <Stack direction="row" spacing={0.8} useFlexGap sx={{ flexWrap: "wrap", mt: 1.5 }}>
               {entry.tags.map((tag) => (
                 <Chip key={tag} label={tag} size="small" variant="outlined" />
               ))}

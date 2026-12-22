@@ -11,7 +11,7 @@ Personal portfolio built with Vite 8 MPA mode, React 19, TypeScript, MUI 6, Emot
 - Markdown: `marked` at build time only
 - Quality: Playwright + axe-core, Lighthouse, and file-size budgets
 - Deploy: Cloudflare Workers via cf and GitHub Actions
-- Package manager: pnpm 11
+- Package manager: pnpm 12
 
 ## Commands
 
@@ -27,7 +27,7 @@ pnpm quality
 
 `pnpm budget` checks every route's JavaScript graph from the Vite manifest: common static assets, its pre-hydration Markdown detail chunk, and Contact's mount-time Firebase preload when applicable. The per-route gzipped JavaScript limit is 256 KiB. It writes the common/automatic breakdown and image archive measurements to `reports/performance-budget.json`. Image archive size is diagnostic because it does not represent the bytes loaded by a single page; image size alone does not block a build. Change the JavaScript limit only with a new measured baseline.
 
-Node 24 is the minimum supported runtime and CI baseline (`.node-version`); local development may use a newer compatible Node release.
+CI and local development use Node 26 (`.node-version`).
 
 Set `PORTFOLIO_SITE_ORIGIN` during production builds to write absolute sitemap URLs. If it is not set, the build falls back to `https://takumi-tokunaga.com`.
 
