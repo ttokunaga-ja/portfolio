@@ -6,7 +6,7 @@ role: "System design, PDF engine implementation, frontend implementation, Worker
 period: "2026"
 startDate: "2026-06-05"
 endDate: "2026-06-07"
-updatedAt: "2026-06-07"
+updatedAt: "2026-12-26"
 sortOrder: 12
 featured: true
 tags:
@@ -57,6 +57,8 @@ The public site is served as a Cloudflare Worker with Static Assets. The Worker 
 PDFs often contain contracts, school documents, grades, internal materials, and other files that should not be uploaded casually. If the user only needs to rotate a few pages, remove unnecessary pages, or merge PDFs, the file does not need to leave the device.
 
 The design therefore keeps browser-capable work local and makes backend-dependent work explicit. Office conversion uses a separate authenticated path with API keys and credits, so the boundary between local and server-side processing remains visible.
+
+Page rotation is applied to the content itself instead of the PDF `/Rotate` attribute. The macOS `lp` command drops that attribute when a page range is specified, so pages came out in their original orientation. Annotations, form fields, and link destinations rotate with the page.
 
 ## Publishing and Operations
 
