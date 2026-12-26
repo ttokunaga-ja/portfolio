@@ -2,7 +2,6 @@
 title: "Claude Code・Codexの古い会話をゴミ箱へ移すCLI「aiClean」を作った"
 abstract: "Claude CodeやCodexの会話ログは増えていきます。保存フォルダの日付で削除すると、最近再開した会話まで消すかもしれません。 そこで、会話の最終メッセージを確認し、古い会話をOSのゴミ箱へ移す Rust製CLI、aiCleanを作りました。v0.1.2はmacOSとWindowsに対応しています。処理はローカルで行い、CLIへのアカウント登録やログ"
 publishedAt: "2026-10-09"
-canonicalUrl: "https://zenn.dev/t_tokunaga/articles/2026-10-09-aiclean-cli"
 tags:
   - "claude"
   - "codex"

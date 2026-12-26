@@ -2,7 +2,6 @@
 title: "AIが回答したなら、企業の約束ではなくなるのか――Amazonのサポート対応から考える"
 abstract: "2026年10月、Amazonで注文した商品が「配達完了」になっているのに、手元にありませんでした。 問い合わせを重ねると、「調査を依頼した」「調査中」「期限までに連絡する」という案内が続きました。しかし、調査の進捗にかかわらず報告すると約束された期限は2回とも過ぎ、期限内の状況報告を確認できませんでした。[^chat] その後、再問い合わせに対応したチャッ"
 publishedAt: "2026-10-20"
-canonicalUrl: "https://zenn.dev/t_tokunaga/articles/2026-10-20-ai-support-accountability"
 tags:
   - "ai"
   - "llm"

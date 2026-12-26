@@ -2,7 +2,6 @@
 title: "インド海外インターンシップ Week 0（プログラムとの出会いと準備期間）"
 abstract: "本編の Week 1 に入る前に、「Week 0」として、今回参加したプログラムの概要や、参加を決めるまでの経緯、渡航前に行った準備について振り返っておきたいと思います。 参加したプログラムについて 私が参加したのは、情報理工学部の「海外 IT 研修・海外インターンシップ」群のうち、ベンガルールの Sasken Technologies を受け入れ先とする、"
 publishedAt: "2025-08-03"
-canonicalUrl: "https://zenn.dev/t_tokunaga/articles/2025-08-03-india-internship-week-0"
 tags:
   - "インターン"
   - "海外インターン"

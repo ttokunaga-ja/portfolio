@@ -2,7 +2,6 @@
 title: "【保存版】ToC Webサービスにおける「広告費」の算出ロジックとフェーズ別戦略"
 abstract: "ToC向けWebサービスの開発・運営において、エンジニアやPMであっても 「このサービスを成長させるために、どれくらいの予算（広告費）が必要なのか？」 という経営的な問いに直面することがあります。 「予算はあればあるだけ良い」わけではありませんし、「とりあえず月5万円から」という判断が技術的な観点からも間違いである場合があります。 この記事では、「事業フェー"
 publishedAt: "2026-02-04"
-canonicalUrl: "https://zenn.dev/t_tokunaga/articles/2026-02-04-toc-service-ad-budget-strategy"
 tags:
   - "marketing"
   - "startup"

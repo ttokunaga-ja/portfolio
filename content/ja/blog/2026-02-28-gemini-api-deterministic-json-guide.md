@@ -2,7 +2,6 @@
 title: "Gemini APIで出力を固定化し、綺麗なJSON配列を取得する完全ガイド"
 abstract: "LLM（大規模言語モデル）のAPIをシステムに組み込む際、多くの開発者が直面する壁があります。それは 「LLMの出力が毎回変わってしまうこと」 と 「余計な挨拶文が含まれてプログラムでパース（解析）できないこと」 です。 この記事では、Gemini API（特に gemini-3-flash-preview などの最新モデル）を用いて、出力を完全に固定化（決"
 publishedAt: "2026-02-28"
-canonicalUrl: "https://zenn.dev/t_tokunaga/articles/2026-02-28-gemini-api-deterministic-json-guide"
 tags:
   - "gemini"
   - "api"

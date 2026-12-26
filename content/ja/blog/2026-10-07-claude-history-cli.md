@@ -2,7 +2,6 @@
 title: "Claude DesktopのCode履歴をアカウント間で同期するCLI「claudeHistory」を作った"
 abstract: "Claude Desktopでアカウントを切り替えたところ、Codeの会話が新しいアカウントの一覧に表示されなくなりました。 同じPCに残っているCodeのローカル履歴を、複数のアカウントから使えるようにしたのが、Rust製CLI claudeHistory です。macOSとWindows向けの実行ファイルを配布しているので、使う側にRustやPython"
 publishedAt: "2026-10-07"
-canonicalUrl: "https://zenn.dev/t_tokunaga/articles/2026-10-07-claude-history-cli"
 tags:
   - "claude"
   - "rust"

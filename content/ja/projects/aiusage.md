@@ -19,8 +19,8 @@ links:
     label: "最新版"
     url: "https://github.com/ttokunaga-ja/aiUsage/releases/latest"
   article:
-    label: "紹介記事（Zenn）"
-    url: "https://zenn.dev/t_tokunaga/articles/2026-10-04-aiusage-cli"
+    label: "紹介記事"
+    url: "https://takumi-tokunaga.com/blog/2026-10-04-aiusage-cli/"
 ---
 
 ## 概要

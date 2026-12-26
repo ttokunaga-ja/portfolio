@@ -2,7 +2,6 @@
 title: "インド海外インターンシップ Week 1（到着と導入研修）"
 abstract: "インド・ベンガルールにある Sasken Technologies での海外インターンシップがいよいよ始まりました。立命館大学からは 8 人の学生が参加し、私は自動車向けドライバーモニタリングシステム（Driver Monitoring System; DMS）の AI/ML 開発チームに配属されました。このブログでは、月曜日から日曜日までを 1 週間として"
 publishedAt: "2025-08-10"
-canonicalUrl: "https://zenn.dev/t_tokunaga/articles/2025-08-10-india-internship-week-1"
 tags:
   - "インターン"
   - "海外インターン"

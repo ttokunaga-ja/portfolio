@@ -19,8 +19,8 @@ links:
     label: "Latest release"
     url: "https://github.com/ttokunaga-ja/aiClean/releases/latest"
   article:
-    label: "Article (Japanese, Zenn)"
-    url: "https://zenn.dev/t_tokunaga/articles/2026-10-09-aiclean-cli"
+    label: "Article (Japanese)"
+    url: "https://takumi-tokunaga.com/blog/2026-10-09-aiclean-cli/"
 ---
 
 ## Overview

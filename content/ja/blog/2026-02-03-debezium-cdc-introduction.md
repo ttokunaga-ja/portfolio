@@ -2,7 +2,6 @@
 title: "Debeziumで実現するCDC（変更データキャプチャ）入門：リアルタイムなデータ連携の決定版"
 abstract: "現代のシステム開発において、「データベースの変更をいかに低遅延で他のシステムへ伝えるか」は非常に重要な課題です。従来の「夜間バッチ」によるデータ同期では、ビジネスのスピードに追いつけなくなっています。 そこで注目されているのが CDC（Change Data Capture：変更データキャプチャ） です。本記事では、CDCのデファクトスタンダードである De"
 publishedAt: "2026-02-03"
-canonicalUrl: "https://zenn.dev/t_tokunaga/articles/2026-02-03-debezium-cdc-introduction"
 tags:
   - "debezium"
   - "cdc"

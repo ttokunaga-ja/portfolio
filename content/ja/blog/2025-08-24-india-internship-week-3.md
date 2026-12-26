@@ -2,7 +2,6 @@
 title: "インド海外インターンシップ Week 3（データ収集とモデル改善、リアルタイム化）"
 abstract: "3 週目は、まさに「壁にぶつかりながらもチームで乗り越える」1 週間でした。月曜日から日曜日までの流れを、まばたき・あくび検出モデルの改善と Driver Monitoring System 全体のリアルタイム性向上という 2 つの軸から振り返ります。 月〜火：コードベースの理解とチーム開発へのシフト 月曜日のミーティングで、私は「まばたき・あくび検出モデル"
 publishedAt: "2025-08-24"
-canonicalUrl: "https://zenn.dev/t_tokunaga/articles/2025-08-24-india-internship-week-3"
 tags:
   - "インターン"
   - "海外インターン"

@@ -2,7 +2,6 @@
 title: "WindowsでQuest 3Sのログを取得する方法（adb + logcat）"
 abstract: "Unity や VR アプリ開発で Quest 3S の動作ログを取りたいときは、adb logcat が手軽です。ここでは Windows 環境で Platform Tools をセットアップし、adb を使って Quest のログを取得する手順 をまとめます。 方法A：Platform Tools をインストールして PATH を通す 1. SDK Pl"
 publishedAt: "2025-12-01"
-canonicalUrl: "https://zenn.dev/t_tokunaga/articles/2025-12-01-quest3s-logcat-windows"
 tags:
   - "Quest"
   - "VR"

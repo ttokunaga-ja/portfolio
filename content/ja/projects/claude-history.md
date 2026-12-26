@@ -18,8 +18,8 @@ links:
     label: "最新版"
     url: "https://github.com/ttokunaga-ja/claudeHistory/releases/latest"
   article:
-    label: "紹介記事（Zenn）"
-    url: "https://zenn.dev/t_tokunaga/articles/2026-10-07-claude-history-cli"
+    label: "紹介記事"
+    url: "https://takumi-tokunaga.com/blog/2026-10-07-claude-history-cli/"
 ---
 
 ## 概要

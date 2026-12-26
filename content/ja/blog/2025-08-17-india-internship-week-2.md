@@ -2,7 +2,6 @@
 title: "インド海外インターンシップ Week 2（居眠り検知システムの立ち上げ）"
 abstract: "2 週目からは、いよいよ本格的に開発業務がスタートしました。私たちのチームは「ドライバーの居眠り検知」をテーマに、カメラ映像からドライバーの状態を推定する Driver Drowsiness Detection システムの構築に取り組みました。月曜日から日曜日までの流れを、業務内容を中心に振り返ります。 月：理論調査と開発環境構築 月曜日は、指導担当のエンジ"
 publishedAt: "2025-08-17"
-canonicalUrl: "https://zenn.dev/t_tokunaga/articles/2025-08-17-india-internship-week-2"
 tags:
   - "インターン"
   - "海外インターン"
