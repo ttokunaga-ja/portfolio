@@ -66,6 +66,14 @@ function ArticleListingPage({
             <Typography color="text.secondary" sx={{ fontSize: { xs: "1rem", md: "1.12rem" }, lineHeight: 1.75 }}>
               {lead}
             </Typography>
+            {collection === "blog" && (
+              <Typography variant="body2" color="text.secondary">
+                {t("label.zennArticles")}{" "}
+                <Link href="https://zenn.dev/t_tokunaga" target="_blank" rel="noreferrer">
+                  Zenn ({t("label.opensInNewTab")})
+                </Link>
+              </Typography>
+            )}
             {collection === "blog" && locale === "en" && (
               <Typography variant="body2" color="text.secondary">
                 {t("label.blogTranslationNotice")}{" "}
@@ -103,7 +111,6 @@ function ArticleListItem({ entry }: { entry: PortfolioEntry }) {
   const { t } = useTranslation();
   const locale = usePageLocale();
   const collectionLabel = t(`nav.${entry.collection}`);
-  const sourceUrl = entry.sourceUrl || entry.canonicalUrl;
   const isAiTranslation = entry.collection === "blog" && locale === "en" && Boolean(entry.translationSourceHash);
   const metadata = entry.publishedAt
     ? `${t("label.published")} · ${formatArticleDate(entry.publishedAt, locale)}`
@@ -194,16 +201,16 @@ function ArticleListItem({ entry }: { entry: PortfolioEntry }) {
           >
             {t("action.readMore")}
           </Button>
-          {sourceUrl && (
+          {isAiTranslation && entry.sourceUrl && (
             <Button
-              href={sourceUrl}
+              href={entry.sourceUrl}
               target="_blank"
               rel="noreferrer"
               variant="text"
               endIcon={<OpenInNewRoundedIcon />}
-              aria-label={`${isAiTranslation ? t("action.readJapaneseOriginal") : "Zenn"} (${t("label.opensInNewTab")})`}
+              aria-label={`${t("action.readJapaneseOriginal")} (${t("label.opensInNewTab")})`}
             >
-              {isAiTranslation ? t("action.readJapaneseOriginal") : "Zenn"}
+              {t("action.readJapaneseOriginal")}
             </Button>
           )}
         </Stack>

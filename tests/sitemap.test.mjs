@@ -21,7 +21,7 @@ async function buildFixture(t) {
     ["/en/research/bilingual/", `${origin}/en/research/bilingual/`],
     ["/research/japanese-only/", `${origin}/research/japanese-only/`],
     ["/en/projects/english-only/", `${origin}/en/projects/english-only/`],
-    ["/blog/japanese-mirror/", "https://zenn.dev/example/articles/original"],
+    ["/blog/japanese-only/", `${origin}/blog/japanese-only/`],
     ["/projects/old-alias/", `${origin}/projects/new-route/`],
     ["/without-canonical/", null]
   ];
@@ -52,6 +52,7 @@ test("sitemap includes only existing self-canonical locale routes", async (t) =>
 
   assert.deepEqual([...entries.keys()].sort(), [
     `${origin}/`,
+    `${origin}/blog/japanese-only/`,
     `${origin}/en/`,
     `${origin}/en/projects/english-only/`,
     `${origin}/en/research/bilingual/`,
@@ -83,36 +84,29 @@ test("sitemap emits reciprocal alternates only for available translations", asyn
   assert.deepEqual(entries.get(`${origin}/en/projects/english-only/`), [["en", `${origin}/en/projects/english-only/`]]);
 });
 
-test("sitemap excludes mirrored blog posts without inventing their English URLs", async (t) => {
+test("sitemap does not invent URLs for missing translations", async (t) => {
   const { xml } = await buildFixture(t);
 
-  assert.ok(!xml.includes("/blog/japanese-mirror/"));
-  assert.ok(!xml.includes("zenn.dev"));
+  assert.ok(!xml.includes("/en/blog/japanese-only/"));
   assert.ok(!xml.includes("/en/research/japanese-only/"));
   assert.ok(!xml.includes(`${origin}/projects/english-only/`));
 });
 
-test("self-canonical English blog translations are indexed without local hreflang", async (t) => {
+test("translated blog posts are indexed with reciprocal alternates", async (t) => {
   const root = await mkdtemp(join(tmpdir(), "portfolio-translated-sitemap-test-"));
   t.after(() => rm(root, { recursive: true, force: true }));
-  for (const [route, canonical] of [
-    ["/blog/translated/", "https://zenn.dev/example/articles/translated"],
-    ["/en/blog/translated/", `${origin}/en/blog/translated/`],
-    ["/blog/manual/", `${origin}/blog/manual/`],
-    ["/en/blog/manual/", `${origin}/en/blog/manual/`]
-  ]) {
+  for (const route of ["/blog/translated/", "/en/blog/translated/"]) {
     const file = join(root, "dist", route, "index.html");
     await mkdir(dirname(file), { recursive: true });
-    await writeFile(file, `<link rel="canonical" href="${canonical}" />`);
+    await writeFile(file, `<link rel="canonical" href="${origin}${route}" />`);
   }
   await promisify(execFile)(process.execPath, [buildScript], {
     cwd: root,
     env: { ...process.env, PORTFOLIO_SITE_ORIGIN: origin }
   });
   const xml = await readFile(join(root, "dist/sitemap.xml"), "utf8");
-  assert.ok(xml.includes(`<loc>${origin}/en/blog/translated/</loc>`));
-  assert.ok(!xml.includes(`<loc>${origin}/blog/translated/</loc>`));
-  assert.ok(xml.includes(`<loc>${origin}/blog/manual/</loc>`));
-  assert.ok(xml.includes(`<loc>${origin}/en/blog/manual/</loc>`));
-  assert.ok(!xml.includes("hreflang="));
+  for (const route of ["/blog/translated/", "/en/blog/translated/"]) {
+    assert.ok(xml.includes(`<loc>${origin}${route}</loc>`));
+    assert.equal(xml.split(`hreflang="${route.startsWith("/en/") ? "en" : "ja"}" href="${origin}${route}"`).length, 3);
+  }
 });

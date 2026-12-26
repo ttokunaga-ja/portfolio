@@ -36,7 +36,6 @@ export const resources = {
         skipToContent: "本文へ移動",
         switchLanguage: "Switch to English",
         github: "GitHubを開く",
-        readOnZenn: "Zennで読む",
         readJapaneseOriginal: "日本語の原文を読む",
         viewJapaneseBlog: "日本語の記事一覧を見る",
         copy: "コピー",
@@ -93,7 +92,7 @@ export const resources = {
         experienceTitle: "経歴",
         experienceLead: "所属先や活動期間がわかるよう、経歴を時系列でまとめています。",
         blogTitle: "技術ブログ",
-        blogLead: "Zennで公開した技術・研究・個人開発に関する記事を掲載しています。",
+        blogLead: "技術・研究・個人開発に関する記事を掲載しています。",
         skillsTitle: "技術スキル",
         skillsLead: "開発や研究で扱った技術を、関連するプロジェクトや記事とともに紹介します。",
         contactTitle: "お問い合わせ",
@@ -120,6 +119,7 @@ export const resources = {
         latest: "最近の取り組み",
         published: "公開日",
         updated: "最終更新",
+        zennArticles: "このサイトに掲載していない記事は、Zennで公開しています。",
         noContent: "近日公開予定です。"
       }
     }
@@ -155,7 +155,6 @@ export const resources = {
         skipToContent: "Skip to content",
         switchLanguage: "日本語に切り替え",
         github: "Open GitHub",
-        readOnZenn: "Read on Zenn",
         readJapaneseOriginal: "Read the Japanese original",
         viewJapaneseBlog: "View the Japanese blog",
         copy: "Copy",
@@ -215,7 +214,7 @@ export const resources = {
         experienceTitle: "Experience",
         experienceLead: "Experience is organized by institution and period.",
         blogTitle: "Blog",
-        blogLead: "Articles on technology, research, and independent development, originally published on Zenn.",
+        blogLead: "Articles on technology, research, and independent development.",
         skillsTitle: "Skills",
         skillsLead: "Technologies I use in software development and research, with related projects and articles.",
         contactTitle: "Contact",
@@ -242,6 +241,7 @@ export const resources = {
         latest: "Recent",
         published: "Published",
         updated: "Last updated",
+        zennArticles: "Other articles (in Japanese) are published on Zenn.",
         noContent: "Coming soon."
       }
     }

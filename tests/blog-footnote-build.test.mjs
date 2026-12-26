@@ -27,3 +27,20 @@ test("content build finds images inside footnotes and renders their dimensions",
   assert.match(html, /width=\\"12\\" height=\\"8\\"/);
   assert.match(html, /data-footnote-backref/);
 });
+
+test("content build renders heading anchors, contents and Zenn details blocks", async (t) => {
+  const root = await mkdtemp(join(tmpdir(), "portfolio-directive-build-"));
+  t.after(() => rm(root, { recursive: true, force: true }));
+  await mkdir(join(root, "content/ja/blog"), { recursive: true });
+  await writeFile(
+    join(root, "content/ja/blog/directives.md"),
+    '---\ntitle: "Directives"\n---\n\n導入です。\n\n## 手順\n\n本文です。\n\n:::details 参考文献\n資料です。\n:::\n'
+  );
+  await promisify(execFile)(process.execPath, [build], { cwd: root });
+  const detail = await readFile(join(root, "src/generated/content-details/ja/blog/directives.ts"), "utf8");
+  assert.match(detail, /id=\\"heading-/);
+  assert.match(detail, /"toc": \[\s*\{/);
+  assert.match(detail, /<details class=\\"markdown-details\\">/);
+  assert.match(detail, /<summary>参考文献<\/summary>/);
+  assert.doesNotMatch(detail, /:::details/);
+});

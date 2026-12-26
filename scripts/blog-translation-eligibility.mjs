@@ -15,12 +15,8 @@ export function hashTranslationSource(raw) {
   return createHash("sha256").update(raw, "utf8").digest("hex");
 }
 
-export function isPublicBlogTranslationSource(data, slug) {
-  return (
-    data.canonicalUrl === `https://zenn.dev/t_tokunaga/articles/${slug}` &&
-    data.published !== false &&
-    data.draft !== true
-  );
+export function isPublicBlogTranslationSource(data) {
+  return data.published !== false && data.draft !== true;
 }
 
 function localImagePath(href, slug) {
@@ -54,7 +50,7 @@ export async function getBlogTranslationEligibility({ contentDir, locale, collec
     return excluded("source-hash-mismatch");
   }
   const { data: sourceData } = parseFrontmatter(source.toString("utf8"));
-  if (!isPublicBlogTranslationSource(sourceData, slug)) {
+  if (!isPublicBlogTranslationSource(sourceData)) {
     return excluded("source-not-public");
   }
 

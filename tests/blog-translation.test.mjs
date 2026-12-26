@@ -28,7 +28,7 @@ async function fixture(t, slugs = PILOT_SLUGS) {
   for (const slug of slugs) {
     await writeFile(
       join(root, `content/ja/blog/${slug}.md`),
-      `---\ntitle: "日本語タイトル"\nabstract: "日本語の概要"\npublishedAt: "2025-12-25"\ncanonicalUrl: "https://zenn.dev/t_tokunaga/articles/${slug}"\ntags:\n  - "Git"\n---\n\n${sampleBody}`
+      `---\ntitle: "日本語タイトル"\nabstract: "日本語の概要"\npublishedAt: "2025-12-25"\ntags:\n  - "Git"\n---\n\n${sampleBody}`
     );
   }
   return root;
@@ -110,7 +110,7 @@ test("successful translations are incremental, self-canonical-ready and preserve
   assert.deepEqual(first.generated, PILOT_SLUGS);
   const outputPath = join(root, `content/en/blog/${PILOT_SLUGS[0]}.md`);
   const output = await readFile(outputPath, "utf8");
-  assert.match(output, /sourceUrl: "https:\/\/zenn.dev/);
+  assert.match(output, /sourceUrl: "https:\/\/takumi-tokunaga\.com\/blog\//);
   assert.ok(!output.includes("canonicalUrl:"));
   assert.match(output, new RegExp(`translationPromptVersion: "${PROMPT_VERSION}"`));
   assert.ok(

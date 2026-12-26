@@ -14,13 +14,10 @@ test("blog smoke check rejects missing listing links and wrong pages even with H
   const root = await mkdtemp(join(tmpdir(), "blog-smoke-test-"));
   t.after(() => rm(root, { recursive: true, force: true }));
   await mkdir(join(root, "content/ja/blog"), { recursive: true });
-  await writeFile(
-    join(root, "content/ja/blog/2026-09-30-example.md"),
-    '---\ncanonicalUrl: "https://zenn.dev/user/articles/example?first=1&second=\\\"quoted\\\""\n---\nBody'
-  );
+  await writeFile(join(root, "content/ja/blog/2026-09-30-example.md"), '---\ntitle: "Example"\n---\nBody');
   let listing = '<a href="/blog/2026-09-30-example/">Article</a>';
-  let detail =
-    '<link rel="canonical" href="https://zenn.dev/user/articles/example?first=1&amp;second=&quot;quoted&quot;">';
+  const correct = '<link rel="canonical" href="https://takumi-tokunaga.com/blog/2026-09-30-example/" />';
+  let detail = correct;
   const server = createServer((req, res) => {
     res.setHeader("Content-Type", "text/html");
     res.end(req.url === "/blog/" ? listing : detail);
@@ -30,9 +27,9 @@ test("blog smoke check rejects missing listing links and wrong pages even with H
   const origin = `http://127.0.0.1:${server.address().port}`;
   const run = () => promisify(execFile)(process.execPath, [checkScript, "--origin", origin], { cwd: root });
   assert.match((await run()).stdout, /1 articles verified/);
-  detail = '<link rel="canonical" href="https://zenn.dev/user/articles/example?first=1&second="quoted"">';
+  detail = '<link rel="canonical" href="https://zenn.dev/t_tokunaga/articles/2026-09-30-example" />';
   await assert.rejects(run(), (error) => error.code === 1 && /Wrong blog page/.test(error.stderr));
-  detail = '<link rel="canonical" href="https://zenn.dev/user/articles/example?first=1&amp;second=&quot;quoted&quot;">';
+  detail = correct;
   listing = "<p>Old blog listing</p>";
   await assert.rejects(run(), (error) => error.code === 1 && /listing is missing/.test(error.stderr));
   listing = '<a href="/blog/2026-09-30-example/">Article</a>';
@@ -45,17 +42,14 @@ test("production checks older articles even when the latest page is correct", as
   t.after(() => rm(root, { recursive: true, force: true }));
   await mkdir(join(root, "content/ja/blog"), { recursive: true });
   for (const slug of ["2025-old", "2026-new"]) {
-    await writeFile(
-      join(root, "content/ja/blog", slug + ".md"),
-      `---\ncanonicalUrl: "https://zenn.dev/user/articles/${slug}"\n---\nBody`
-    );
+    await writeFile(join(root, "content/ja/blog", slug + ".md"), `---\ntitle: "${slug}"\n---\nBody`);
   }
   const server = createServer((req, res) => {
     res.setHeader("Content-Type", "text/html");
     res.end(
       req.url === "/blog/"
         ? '<a href="/blog/2025-old/">Old</a><a href="/blog/2026-new/">New</a>'
-        : '<link rel="canonical" href="https://zenn.dev/user/articles/2026-new">'
+        : '<link rel="canonical" href="https://takumi-tokunaga.com/blog/2026-new/">'
     );
   });
   await new Promise((resolve) => server.listen(0, "127.0.0.1", resolve));
@@ -66,4 +60,16 @@ test("production checks older articles even when the latest page is correct", as
     }),
     /Wrong blog page for 2025-old/
   );
+});
+
+test("a site without blog articles passes, but a leftover listing link does not", async (t) => {
+  const root = await mkdtemp(join(tmpdir(), "blog-empty-"));
+  t.after(() => rm(root, { recursive: true, force: true }));
+  await mkdir(join(root, "dist/blog"), { recursive: true });
+  const listing = join(root, "dist/blog/index.html");
+  const run = () => promisify(execFile)(process.execPath, [checkScript], { cwd: root });
+  await writeFile(listing, "<p>No articles</p>");
+  assert.match((await run()).stdout, /0 articles verified/);
+  await writeFile(listing, '<a href="/blog/removed/">Removed</a>');
+  await assert.rejects(run(), /unknown article removed/);
 });

@@ -41,23 +41,9 @@ function ArticleDetailPage({
   const visibleLinks = entry.links.filter((link) => {
     return !["demo", "experience", "trial", "preview", "play"].includes(link.kind);
   });
-  const sourceUrl = entry.sourceUrl || entry.canonicalUrl;
+  const { sourceUrl } = entry;
   const isAiTranslation = entry.collection === "blog" && locale === "en" && Boolean(entry.translationSourceHash);
-  const sourceIsZenn = /(^|\.)zenn\.dev$/i.test(
-    (() => {
-      try {
-        return new URL(sourceUrl).hostname;
-      } catch {
-        return "";
-      }
-    })()
-  );
-
-  const sourceLabel = isAiTranslation
-    ? t("action.readJapaneseOriginal")
-    : sourceIsZenn
-      ? t("action.readOnZenn")
-      : t("label.source");
+  const sourceLabel = isAiTranslation ? t("action.readJapaneseOriginal") : t("label.source");
 
   return (
     <>
@@ -336,20 +322,6 @@ function DetailPage({
                 sx={{ mb: 3 }}
               >
                 {t("action.openDemo")}
-              </Button>
-            )}
-            {entry.canonicalUrl && (
-              <Button
-                href={entry.canonicalUrl}
-                target="_blank"
-                rel="noreferrer"
-                variant="outlined"
-                fullWidth
-                endIcon={<OpenInNewRoundedIcon />}
-                aria-label={`Zenn (${t("label.opensInNewTab")})`}
-                sx={{ mb: 3 }}
-              >
-                Zenn
               </Button>
             )}
             <Typography variant="h4" component="h2">

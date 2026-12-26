@@ -1,20 +1,23 @@
 import assert from "node:assert/strict";
 import { readFile, readdir } from "node:fs/promises";
 import { join } from "node:path";
-import { createElement } from "react";
-import { renderToStaticMarkup } from "react-dom/server";
-import { parseFrontmatter } from "./frontmatter.mjs";
 
 const root = process.cwd();
 const originIndex = process.argv.indexOf("--origin");
 const origin = originIndex < 0 ? null : process.argv[originIndex + 1];
 if (originIndex >= 0 && !origin) throw new Error("--origin requires a URL");
 const articlesDir = join(root, "content/ja/blog");
-const files = (await readdir(articlesDir))
+const siteOrigin = (process.env.PORTFOLIO_SITE_ORIGIN ?? "https://takumi-tokunaga.com").replace(/\/+$/, "");
+// Git does not keep the folder when every article is published on Zenn instead.
+const files = (
+  await readdir(articlesDir).catch((error) => {
+    if (error.code === "ENOENT") return [];
+    throw error;
+  })
+)
   .filter((file) => file.endsWith(".md"))
   .sort()
   .reverse();
-assert.ok(files.length > 0, "No blog articles to verify");
 
 async function htmlFor(route) {
   if (!origin) return readFile(join(root, "dist", route, "index.html"), "utf8");
@@ -25,15 +28,14 @@ async function htmlFor(route) {
 }
 
 const listing = await htmlFor("/blog/");
+const listed = new Set([...listing.matchAll(/href="\/blog\/([^"/]+)\/"/g)].map((match) => match[1]));
+for (const slug of listed) assert.ok(files.includes(`${slug}.md`), `Blog listing has an unknown article ${slug}`);
 async function verifyArticle(file) {
   const slug = file.slice(0, -3);
   const route = `/blog/${slug}/`;
-  const { data } = parseFrontmatter(await readFile(join(articlesDir, file), "utf8"));
   assert.ok(listing.includes(`href="${route}"`), `Blog listing is missing ${slug}`);
   const html = await htmlFor(route);
-  const canonical = renderToStaticMarkup(createElement("link", { rel: "canonical", href: String(data.canonicalUrl) }));
-  // The generated page may include whitespace before the tag's closing slash.
-  assert.ok(html.includes(canonical.slice(0, -2)), `Wrong blog page for ${slug}`);
+  assert.ok(html.includes(`<link rel="canonical" href="${siteOrigin}${route}"`), `Wrong blog page for ${slug}`);
 }
 // A title, body or image edit does not change the date in an older slug.
 const batchSize = 4;

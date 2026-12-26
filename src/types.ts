@@ -41,7 +41,6 @@ export type PortfolioEntry = {
   links: PortfolioLink[];
   publishedAt: string;
   updatedAt: string;
-  canonicalUrl: string;
   sourceUrl?: string;
   translationSourceHash?: string;
   translationModel?: string;

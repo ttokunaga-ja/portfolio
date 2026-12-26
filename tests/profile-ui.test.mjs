@@ -22,6 +22,7 @@ try {
   const { default: Home } = await server.ssrLoadModule("/src/pages/home.tsx");
   const { default: About } = await server.ssrLoadModule("/src/pages/about.tsx");
   const { default: Skills } = await server.ssrLoadModule("/src/pages/skills.tsx");
+  const { getEntries } = await server.ssrLoadModule("/src/content.ts");
   const { LocaleContext } = await server.ssrLoadModule("/src/localeContext.ts");
   const { setI18nLanguage } = await server.ssrLoadModule("/src/i18n.ts");
   function render(Page, locale) {
@@ -33,11 +34,13 @@ try {
   for (const locale of ["ja", "en"]) {
     test(`${locale} Home uses one timeline without cards, category sections, or an Experience promotion`, () => {
       const html = render(Home, locale);
+      // Blog articles can all be on Zenn; the other two are always part of the site.
+      const collections = ["research", "projects", ...(getEntries(locale, "blog").length > 0 ? ["blog"] : [])];
       assert.match(html, /aria-label="(?:最新の更新|Latest updates)"/);
-      assert.equal((html.match(/<article\b/g) || []).length, 3);
+      assert.equal((html.match(/<article\b/g) || []).length, collections.length);
       assert.ok(!html.includes("MuiCard-root"));
       assert.ok(!html.includes("/experience/"));
-      for (const collection of ["research", "projects", "blog"]) {
+      for (const collection of collections) {
         assert.match(html, new RegExp(`href="(?:/en)?/${collection}/[^/]+/"`));
       }
       assert.ok(html.includes("A Seated Hand-Tapping Locomotion Technique"));

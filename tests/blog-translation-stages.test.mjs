@@ -33,7 +33,7 @@ const mirror = (options) => {
 test("real pilot translations retain source-owned Markdown skeleton, hard breaks and code", async () => {
   for (const slug of PILOT_SLUGS) {
     const { data, content } = parseFrontmatter(
-      await readFile(new URL(`../content/ja/blog/${slug}.md`, import.meta.url), "utf8")
+      await readFile(new URL(`./fixtures/blog/${slug}.md`, import.meta.url), "utf8")
     );
     const input = createTranslationInput({ ...data, body: content });
     let calls = 0;
@@ -106,7 +106,7 @@ test("five logical pairs consume at most ten HTTP requests, including failed bod
   await mkdir(join(root, "content/ja/blog"), { recursive: true });
   await writeFile(
     join(root, `content/ja/blog/${PILOT_SLUGS[0]}.md`),
-    `---\ntitle: "題名"\nabstract: "概要"\npublishedAt: "2025-12-25"\ncanonicalUrl: "https://zenn.dev/t_tokunaga/articles/${PILOT_SLUGS[0]}"\n---\n\n本文。\n`
+    `---\ntitle: "題名"\nabstract: "概要"\npublishedAt: "2025-12-25"\n---\n\n本文。\n`
   );
   let calls = 0;
   const translator = createGeminiTranslator({
@@ -139,7 +139,7 @@ test("a source without abstract translates in two requests and serializes only t
   const root = await mkdtemp(join(tmpdir(), "translation-no-abstract-"));
   t.after(() => rm(root, { recursive: true, force: true }));
   await mkdir(join(root, "content/ja/blog"), { recursive: true });
-  const source = `---\ntitle: "題名"\ncanonicalUrl: "https://zenn.dev/t_tokunaga/articles/${PILOT_SLUGS[0]}"\n---\n\n本文。  \n`;
+  const source = `---\ntitle: "題名"\n---\n\n本文。  \n`;
   await writeFile(join(root, `content/ja/blog/${PILOT_SLUGS[0]}.md`), source);
   const plan = await runTranslations({ root, mode: "plan", slugs: [PILOT_SLUGS[0]] });
   assert.deepEqual(plan.pending, [PILOT_SLUGS[0]]);

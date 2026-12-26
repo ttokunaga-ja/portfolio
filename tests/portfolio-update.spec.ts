@@ -16,13 +16,17 @@ for (const locale of ["ja", "en"] as const) {
     await expect(portrait).toHaveAttribute("alt", "");
     expect(await portrait.evaluate((image: HTMLImageElement) => image.complete && image.naturalWidth > 0)).toBe(true);
     const updates = main.getByRole("list", { name: locale === "ja" ? "最新の更新" : "Latest updates" });
-    await expect(updates.locator("article")).toHaveCount(3);
+    // Blog articles can all be on Zenn; the other two are always part of the site.
+    const blogListing = await (await page.request.get(`${prefix}/blog/`)).text();
+    const hasBlog = new RegExp(`href="${prefix}/blog/[^/"]+/"`).test(blogListing);
+    const collections = ["research", "projects", ...(hasBlog ? ["blog"] : [])];
+    await expect(updates.locator("article")).toHaveCount(collections.length);
     const dates = await updates
       .locator("time")
       .evaluateAll((elements) => elements.map((element) => element.getAttribute("datetime") || ""));
     expect(dates).toEqual([...dates].sort().reverse());
     await expect(main.locator('a[href$="/experience/"]')).toHaveCount(0);
-    for (const collection of ["research", "projects", "blog"]) {
+    for (const collection of collections) {
       await expect(updates.locator(`a[href*="/${collection}/"]`)).toHaveCount(2);
       await expect(updates.locator(`a[href="${prefix}/${collection}/"]`)).toHaveCount(1);
     }

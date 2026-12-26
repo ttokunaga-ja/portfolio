@@ -2,6 +2,7 @@ import { existsSync, readFileSync, readdirSync } from "node:fs";
 import { join, relative, sep } from "node:path";
 import { expect, test } from "@playwright/test";
 import axe from "axe-core";
+import { showFixtureArticle } from "./fixture-article";
 
 declare global {
   interface Window {
@@ -47,27 +48,6 @@ function collectPrerenderedPaths() {
     if (right === "/") return 1;
     return left.localeCompare(right);
   });
-}
-
-const tableScrollRegionMarkup = '<div class="markdown-table-scroll"';
-const tableScrollRegionPattern = /<div class="markdown-table-scroll"[^>]*>/g;
-
-// Article tables come from synced Markdown, so both the pages that carry one
-// and the column names inside it change without notice. Discover the pages
-// from the build and derive every expectation from the table's own headers.
-function collectTableScrollPaths() {
-  const distDir = join(process.cwd(), "dist");
-
-  return collectPrerenderedPaths().filter((routePath) => {
-    if (!routePath.endsWith("/")) return false;
-
-    const htmlPath = join(distDir, ...routePath.split("/").filter(Boolean), "index.html");
-    return existsSync(htmlPath) && readFileSync(htmlPath, "utf8").includes(tableScrollRegionMarkup);
-  });
-}
-
-function tableScrollRegionLabelPrefix(routePath: string) {
-  return routePath.startsWith("/en/") ? "Horizontally scrollable table" : "横にスクロール可能な表";
 }
 
 const markdownDetailPathPattern = /^\/(research|awards|projects|experience|blog)\/[^/]+\/$/;
@@ -299,82 +279,27 @@ test.describe("portfolio accessibility", () => {
     }
   });
 
-  test("article details expose generated contents anchors and Zenn directives", async ({ request }) => {
-    const articleResponse = await request.get("/blog/2026-08-02-switch-before-router-network-incident/");
-    expect(articleResponse.ok()).toBeTruthy();
-
-    const articleHtml = await articleResponse.text();
-    expect(articleHtml).toContain('id="heading-');
-    expect(articleHtml).toContain('aria-label="スイッチングハブをルーターの手前に置いた反省');
-
-    const detailsResponse = await request.get("/blog/2026-02-16-lab-git-branch-naming-rules/");
-    expect(detailsResponse.ok()).toBeTruthy();
-
-    const detailsHtml = await detailsResponse.text();
-    expect(detailsHtml).toContain('<details class="markdown-details">');
-    expect(detailsHtml).toContain("<summary>参考文献</summary>");
-    expect(detailsHtml).not.toContain(":::details");
-  });
-
-  test("wide article tables are focusable, labelled scroll regions", async ({ page, request }) => {
-    const tablePaths = collectTableScrollPaths().slice(0, 5);
-    expect(tablePaths.length, "no prerendered page ships a Markdown table scroll region").toBeGreaterThan(0);
-
+  test("wide article tables are focusable, labelled scroll regions", async ({ page }) => {
     await page.setViewportSize({ width: 390, height: 844 });
-    let focusedWideTable = false;
-
-    for (const path of tablePaths) {
-      const labelPrefix = tableScrollRegionLabelPrefix(path);
-      const response = await request.get(path);
-      expect(response.ok(), path).toBeTruthy();
-
-      const prerenderedRegions = (await response.text()).match(tableScrollRegionPattern) ?? [];
-      expect(prerenderedRegions.length, path).toBeGreaterThan(0);
-      for (const region of prerenderedRegions) {
-        expect(region, path).toContain('role="region"');
-        expect(region, path).toContain('tabindex="0"');
-        expect(region.match(/aria-label="([^"]*)"/)?.[1] ?? "", path).toContain(labelPrefix);
-      }
-
-      await page.goto(path);
-      const regions = await page.locator(".markdown-table-scroll").evaluateAll((elements) =>
-        elements.map((element) => ({
-          role: element.getAttribute("role") ?? "",
-          tabIndex: element.getAttribute("tabindex") ?? "",
-          label: element.getAttribute("aria-label") ?? "",
-          headers: Array.from(element.querySelectorAll("th"), (cell) =>
-            (cell.textContent ?? "").replace(/\s+/g, " ").trim()
-          ).filter(Boolean),
-          overflows: element.scrollWidth > element.clientWidth
-        }))
-      );
-
-      expect(regions.length, path).toBe(prerenderedRegions.length);
-      for (const region of regions) {
-        expect(region.role, path).toBe("region");
-        expect(region.tabIndex, path).toBe("0");
-        // The label must name the table's own columns, so renamed headers stay described.
-        expect(region.label, path).toBe(
-          region.headers.length > 0 ? `${labelPrefix}: ${region.headers.join(", ")}` : labelPrefix
-        );
-      }
-
-      const overflowingIndex = regions.findIndex((region) => region.overflows);
-      if (overflowingIndex === -1) continue;
-
-      const wideRegion = page.locator(".markdown-table-scroll").nth(overflowingIndex);
-      await expect(wideRegion).toBeVisible();
-      await wideRegion.focus();
-      await expect(wideRegion).toBeFocused();
-      focusedWideTable = true;
-    }
-
-    expect(focusedWideTable, "no prerendered article table overflows its scroll region at 390px").toBe(true);
+    const headers = ["モデル", "入力単価", "出力単価", "月間利用量", "換算した利用額"];
+    const row = (cells: string[]) => `| ${cells.join(" | ")} |`;
+    const article = await showFixtureArticle(
+      page,
+      [row(headers), row(headers.map(() => "---")), row(headers.map((header) => `${header}の長い値`.repeat(3)))].join(
+        "\n"
+      )
+    );
+    const region = article.getByRole("region", { name: `横にスクロール可能な表: ${headers.join(", ")}` });
+    await expect(region).toHaveAttribute("tabindex", "0");
+    expect(await region.evaluate((element) => element.scrollWidth > element.clientWidth)).toBe(true);
+    await region.focus();
+    await expect(region).toBeFocused();
+    expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
   });
 
   test("article table of contents remains in the side rail on laptop widths", async ({ page }) => {
     await page.setViewportSize({ width: 1024, height: 900 });
-    await page.goto("/blog/2026-08-02-switch-before-router-network-incident/");
+    await page.goto("/research/seated-hand-tapping-locomotion/");
 
     const article = page.locator(".markdown-article");
     const contents = page.getByRole("navigation", { name: "目次" });

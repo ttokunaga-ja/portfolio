@@ -100,9 +100,6 @@ export function getStaticPathsForPrerender(): PrerenderTarget[] {
 export function getAlternateLocales(route: RouteState, locale: Locale): Locale[] {
   if (route.kind === "notFound") return [];
   if (route.kind === "page") return locales;
-  // Japanese mirrors are canonical on Zenn, where we cannot guarantee a
-  // reciprocal link to the local English translation. Do not invent a cluster.
-  if (route.collection === "blog") return [];
   return locales.filter((candidate) => Boolean(getEntry(candidate, route.collection, route.slug)));
 }
 
@@ -114,8 +111,7 @@ export function getSeo(route: RouteState, locale: Locale) {
       return {
         title: `${entry.title} | Takumi Tokunaga`,
         description: entry.abstract,
-        ogType: "article" as const,
-        canonicalUrl: route.collection === "blog" ? entry.canonicalUrl || undefined : undefined
+        ogType: "article" as const
       };
     }
   }
@@ -209,7 +205,6 @@ function absoluteUrl(origin: string, route: PrimaryPage | { collection: Collecti
 
 function indexableEntryUrl(origin: string, entry: ReturnType<typeof getEntry>, locale: Locale) {
   if (!entry) return "";
-  if (entry.collection === "blog" && entry.canonicalUrl) return entry.canonicalUrl;
   return absoluteUrl(origin, { collection: entry.collection, slug: entry.slug }, locale);
 }
 

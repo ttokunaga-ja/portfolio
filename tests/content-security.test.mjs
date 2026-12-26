@@ -68,10 +68,10 @@ test("checks links nested in table cells and block/list tokens", () => {
   );
 });
 
-test("accepts referenced Zenn footnotes with prose definitions and renders backlinks", async () => {
-  const path = join(process.cwd(), "content/ja/blog/2026-10-20-ai-support-accountability.md");
-  const { content } = parseFrontmatter(await readFile(path, "utf8"));
-  assert.doesNotThrow(() => assertSafeMarkdownTokens(createMarkdownParser("ja").lexer(content), { normalized: path }));
+test("accepts referenced Zenn footnotes with prose definitions and renders backlinks", () => {
+  const content =
+    "問い合わせの記録[^call]を残しました。\n\n[^call]: 2026年10月の通話。[公式の案内](https://example.com/)も確認しました。";
+  assert.doesNotThrow(() => assertSafeMarkdownTokens(createMarkdownParser("ja").lexer(content), context));
   const html = createMarkdownParser("ja").parse(content);
   assert.match(html, /id="footnote-ref-call"/);
   assert.match(html, /id="footnote-call"/);

@@ -68,7 +68,7 @@ function validateSiteOrigin(value) {
   return url.origin;
 }
 
-function validateExternalCanonicalUrl(value, source, field = "canonicalUrl") {
+function validateExternalUrl(value, source, field) {
   const raw = compact(value);
   if (!raw) return "";
 
@@ -101,7 +101,7 @@ function canonicalPathFor(entry) {
 }
 
 function canonicalUrlFor(entry) {
-  return entry.collection === "blog" && entry.canonicalUrl ? entry.canonicalUrl : absoluteUrl(canonicalPathFor(entry));
+  return absoluteUrl(canonicalPathFor(entry));
 }
 
 function contentImageBase(collection, slug) {
@@ -228,7 +228,7 @@ function createLlmsTxt(entries) {
   return [
     "# Takumi Tokunaga Portfolio",
     "",
-    "Takumi Tokunaga's personal, non-commercial portfolio site for research, projects, experience, technical skills, and contact links.",
+    "Takumi Tokunaga's personal portfolio site for research, projects, experience, technical skills, and contact links.",
     "The site is primarily static and is intended to be readable by search engines, AI search systems, and AI agents.",
     "",
     "## Important HTML Pages",
@@ -245,7 +245,7 @@ function createLlmsTxt(entries) {
     "",
     "## Blog Markdown Pages",
     "",
-    "Blog entries are included regardless of their featured status. Japanese mirrors retain their original Zenn canonical URL. AI-generated English translations have their own canonical URL and identify the Japanese source. Translations are omitted while their source has changed or is unavailable.",
+    "Blog entries are included regardless of their featured status. Every article is published only on this site. AI-generated English translations identify the Japanese source. Translations are omitted while their source has changed or is unavailable.",
     "",
     ...blogEntries.map((entry) => `- [${entry.title}](${absoluteUrl(markdownPathFor(entry))})`),
     "",
@@ -316,11 +316,7 @@ async function readContentEntries() {
       role: compact(data.role),
       period: [compact(data.startDate), compact(data.endDate)].filter(Boolean).join(" - "),
       featured: Boolean(data.featured),
-      canonicalUrl:
-        collection === "blog" && !translation.managed
-          ? validateExternalCanonicalUrl(data.canonicalUrl, normalized)
-          : "",
-      sourceUrl: validateExternalCanonicalUrl(data.sourceUrl, normalized, "sourceUrl"),
+      sourceUrl: validateExternalUrl(data.sourceUrl, normalized, "sourceUrl"),
       ...(translation.managed
         ? {
             translationSourceHash: data.translationSourceHash,

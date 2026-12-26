@@ -336,13 +336,13 @@ export function translationRequest(input, model = TRANSLATION_MODEL) {
   };
 }
 
-export function serializeTranslation({ source, translated, sourceHash, model, generatedAt }) {
+export function serializeTranslation({ slug, source, translated, sourceHash, model, generatedAt }) {
   const lines = ["---", `title: ${JSON.stringify(translated.title)}`];
   for (const key of ["publishedAt", "updatedAt"]) {
     if (source[key]) lines.push(`${key}: ${JSON.stringify(String(source[key]))}`);
   }
   lines.push(
-    `sourceUrl: ${JSON.stringify(source.canonicalUrl)}`,
+    `sourceUrl: ${JSON.stringify(`https://takumi-tokunaga.com/blog/${slug}/`)}`,
     `translationSourceHash: ${JSON.stringify(sourceHash)}`,
     `translationModel: ${JSON.stringify(model)}`,
     `translationPromptVersion: ${JSON.stringify(PROMPT_VERSION)}`,

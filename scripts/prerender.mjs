@@ -125,7 +125,7 @@ function inject(shell, rendered) {
   html = upsertMetaByProperty(html, "og:title", rendered.seo.title);
   html = upsertMetaByProperty(html, "og:description", rendered.seo.description);
   html = upsertMetaByProperty(html, "og:locale", ogLocales[rendered.locale]);
-  const canonicalUrl = rendered.seo.canonicalUrl || canonicalFor(rendered.routePath);
+  const canonicalUrl = canonicalFor(rendered.routePath);
   html = upsertMetaByProperty(html, "og:url", canonicalUrl);
   html = upsertMetaByProperty(html, "og:site_name", "Takumi Tokunaga");
   html = upsertCanonical(html, canonicalUrl);
@@ -157,9 +157,6 @@ for (const { path, basePath } of targets) {
   rendered.routePath = path;
   rendered.basePath = basePath;
   rendered.alternateLocales = getAlternateLocales(rendered.route, rendered.locale);
-  if (rendered.seo.canonicalUrl && rendered.alternateLocales.length > 0) {
-    throw new Error(`Externally canonical content must not emit local alternates: ${path}`);
-  }
   rendered.jsonLd = getJsonLd(rendered.route, rendered.locale, siteOrigin);
   const out = outputPathFor(path);
   await mkdir(dirname(out), { recursive: true });

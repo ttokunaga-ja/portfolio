@@ -8,7 +8,7 @@ import { splitTranslationBody, assembleTranslationBody } from "../scripts/blog-t
 test("real pilot code, links and repeated names are assembled byte-exactly without model markers", () => {
   for (const slug of PILOT_SLUGS) {
     const { data, content } = parseFrontmatter(
-      fs.readFileSync(new URL(`../content/ja/blog/${slug}.md`, import.meta.url), "utf8")
+      fs.readFileSync(new URL(`./fixtures/blog/${slug}.md`, import.meta.url), "utf8")
     );
     const input = createTranslationInput({ ...data, body: content });
     const { segments } = splitTranslationBody(input.body);
@@ -45,7 +45,7 @@ test("actual pilot title, abstract and body contracts round-trip without modifyi
   const { translationRequest, reassembleTranslationSegments } = await import("../scripts/blog-translation-core.mjs");
   for (const slug of PILOT_SLUGS) {
     const { data, content } = parseFrontmatter(
-      fs.readFileSync(new URL(`../content/ja/blog/${slug}.md`, import.meta.url), "utf8")
+      fs.readFileSync(new URL(`./fixtures/blog/${slug}.md`, import.meta.url), "utf8")
     );
     const input = createTranslationInput({ ...data, body: content });
     const before = JSON.stringify(input);
@@ -117,7 +117,7 @@ test("actual Git metadata distinguishes duplicated digits from changed numeric b
   const { translationRequest, restoreAndValidate, translationNumericDiagnostics } =
     await import("../scripts/blog-translation-core.mjs");
   const { data, content } = parseFrontmatter(
-    fs.readFileSync(new URL("../content/ja/blog/2025-12-25-git-branch-splitting.md", import.meta.url), "utf8")
+    fs.readFileSync(new URL("./fixtures/blog/2025-12-25-git-branch-splitting.md", import.meta.url), "utf8")
   );
   const input = createTranslationInput({ ...data, body: content });
   const payload = JSON.parse(translationRequest(input).input);

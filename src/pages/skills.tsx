@@ -2,9 +2,12 @@ import CodeRoundedIcon from "@mui/icons-material/CodeRounded";
 import { Box, Card, Link, Stack, Typography } from "@mui/material";
 import React from "react";
 import { useTranslation } from "react-i18next";
+import { getEntry } from "../content";
 import { PageHead, Section, usePageLocale } from "../pagePrimitives";
 import { hrefFor } from "../routeLinks";
 import type { RoutePageProps } from "../routePageTypes";
+
+const qrArticle = "2025-12-02-unity-quest3s-qrcode-detection";
 
 function SkillsPage() {
   const { t } = useTranslation();
@@ -51,7 +54,9 @@ function SkillsPage() {
         { label: "Group4_MoleWhack", href: "https://github.com/ttokunaga-ja/Group4_MoleWhack" },
         {
           label: ja ? "QR追跡と配置の技術記事" : "QR tracking and placement (Japanese)",
-          href: "https://zenn.dev/t_tokunaga/articles/2025-12-02-unity-quest3s-qrcode-detection"
+          href: getEntry("ja", "blog", qrArticle)
+            ? hrefFor({ collection: "blog", slug: qrArticle }, "ja")
+            : `https://zenn.dev/t_tokunaga/articles/${qrArticle}`
         },
         { label: "HandSlapRace", href: handSlapRaceAward }
       ]

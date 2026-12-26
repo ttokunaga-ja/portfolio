@@ -225,7 +225,11 @@ export async function runTranslations({
     reserved: []
   };
   const sourcesDir = join(root, "content/ja/blog");
-  const sourceFiles = new Set((await readdir(sourcesDir)).filter((file) => file.endsWith(".md")));
+  const sourceNames = await readdir(sourcesDir).catch((error) => {
+    if (error.code === "ENOENT") return [];
+    throw error;
+  });
+  const sourceFiles = new Set(sourceNames.filter((file) => file.endsWith(".md")));
   let attempts = 0;
   let suspendedReason = state.cooldownUntil && Date.parse(state.cooldownUntil) > nowMs ? "quota_cooldown" : null;
   if (state.cooldownUntil && !suspendedReason && writing) delete state.cooldownUntil;
@@ -260,7 +264,7 @@ export async function runTranslations({
     }
     const { data: source, content: body } = parseFrontmatter(sourceRaw);
     const sourceHash = contentHash(sourceRaw);
-    if (!isPublicBlogTranslationSource(source, slug)) {
+    if (!isPublicBlogTranslationSource(source)) {
       summary.waiting.push({ slug, reason: "source_not_public" });
       continue;
     }
@@ -460,7 +464,7 @@ export async function runTranslations({
       continue;
     }
     const generatedAt = now();
-    const serialized = serializeTranslation({ source, translated, sourceHash, model, generatedAt });
+    const serialized = serializeTranslation({ slug, source, translated, sourceHash, model, generatedAt });
     // Recheck both sides immediately before publishing locally. A concurrent
     // source update or manual edit must never be overwritten by a delayed API response.
     if ((await optionalRead(sourcePath)) !== sourceRaw || (await optionalRead(outputPath)) !== output) {

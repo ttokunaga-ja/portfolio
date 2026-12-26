@@ -154,7 +154,7 @@ test("Worker serves static content through ASSETS and proxies Firebase auth redi
 
 test("generated Markdown keeps its canonical and indexing headers without static path rules", async () => {
   const { createWorker } = await import("../worker/index.js");
-  const canonical = "https://zenn.dev/t_tokunaga/articles/valid";
+  const canonical = "https://takumi-tokunaga.com/blog/valid/";
   const worker = createWorker({ "/blog/valid.md": canonical });
   const env = { ASSETS: { fetch: () => new Response("article") } };
   const response = await worker.fetch(new Request("https://example.org/blog/valid.md"), env);

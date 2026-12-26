@@ -228,7 +228,7 @@ jobs:
             sleep 5
           done
           exit 1
-      - name: Verify all mirrored blog routes in production
+      - name: Verify all blog routes in production
         shell: bash
         run: |
           set -euo pipefail

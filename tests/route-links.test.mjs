@@ -13,9 +13,7 @@ function hasDetail(locale, collection, slug) {
   return generated.includes(`\"${locale}/${collection}/${slug}\": () => import(`);
 }
 
-test("known Japanese-only blog detail has no English target while rione is bilingual", () => {
-  assert.equal(hasDetail("ja", "blog", "2025-08-03-india-internship-week-0"), true);
-  assert.equal(hasDetail("en", "blog", "2025-08-03-india-internship-week-0"), false);
+test("rione has a detail page in both locales", () => {
   assert.equal(hasDetail("ja", "experience", "rione"), true);
   assert.equal(hasDetail("en", "experience", "rione"), true);
 });

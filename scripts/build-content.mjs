@@ -586,7 +586,6 @@ for (const file of files) {
   const publishedAt = firstString(data.publishedAt);
   const updatedAt = firstString(data.updatedAt);
   const demoUrl = firstString(data.demoUrl);
-  const canonicalUrl = translation.managed ? "" : firstString(data.canonicalUrl);
   const sourceUrl = firstString(data.sourceUrl);
   for (const [field, value] of [
     ["startDate", startDate],
@@ -597,7 +596,6 @@ for (const file of files) {
     validateDate(value, field, context);
   }
   validateExternalUrl(demoUrl, "demoUrl", context);
-  validateExternalUrl(canonicalUrl, "canonicalUrl", context);
   validateExternalUrl(sourceUrl, "sourceUrl", context);
   const startLabel =
     collection === "experience" ? formatMonth(startDate, locale) : firstString(data.startLabel, startDate);
@@ -637,7 +635,6 @@ for (const file of files) {
     links: normalizeLinks(data.links),
     publishedAt,
     updatedAt,
-    canonicalUrl,
     ...(sourceUrl ? { sourceUrl } : {}),
     ...(translation.managed
       ? {

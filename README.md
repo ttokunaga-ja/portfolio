@@ -46,8 +46,10 @@ Each file begins with frontmatter and an `## Abstract` section. List pages read 
 Blog Markdown supports `[^note]` references and `[^note]:` definitions; linked footnotes render at the end of the article. Link and raw HTML safety checks also cover footnote contents.
 
 Blog posts are generated from the sibling `zenn-content` repository. Do not edit
-`content/ja/blog` or `public/images/blog` directly; they are mirrored on the next
-`zenn-content` push.
+`content/ja/blog` or `public/images/blog` directly; they are regenerated on the next
+`zenn-content` push. Only articles with `published: false` there are generated: an
+article appears either on Zenn or on this site, never on both, and its page here is
+self-canonical. The site also builds with no blog articles.
 
 `pnpm dev` and `pnpm preview` first fetch `origin/main` (with a 15-second timeout) and check that the managed blog directories match its committed trees and have no local changes. If this check fails, preserve local work and update the checkout before retrying. This check never merges, switches branches, or regenerates blog files; blog synchronization runs only in GitHub Actions. Normal `pnpm preview` then rebuilds the site before serving it, preventing an older `dist/` from appearing after a checkout update. GitHub Actions skips the local freshness check, and browser tests and Lighthouse serve their verified build directly without rebuilding it.
 
@@ -56,7 +58,7 @@ See [the translation pilot and operator setup](docs/blog-translation.md) before
 configuring a Gemini key or enabling transmission. `node scripts/translate-blog.mjs plan`
 is offline and inventories only the reviewed pilot articles.
 
-Run `pnpm check:blog` after building to verify every mirrored blog article and
+Run `pnpm check:blog` after building to verify every blog article and
 its listing link. Deployment smoke tests verify the listing and canonical URL of every Japanese article, including edits to older posts. Requests run in bounded batches. English translation can pause independently of Japanese publication.
 
 Example project frontmatter:
@@ -130,4 +132,4 @@ See [the deployment and rollback runbook](docs/deployment-and-rollback.md) for t
 
 ## AdSense
 
-The GitHub repository variable `VITE_ADSENSE_SLOT` identifies the manual unit below Japanese blog posts. Keep `VITE_ADSENSE_ENABLED=false` during review. An ID alone creates only an inert template. Before enabling delivery, confirm site approval, eligibility of the mirrored articles, consent and opt-out behavior in applicable regions, and CSP and placement on desktop and mobile.
+The GitHub repository variable `VITE_ADSENSE_SLOT` identifies the manual unit below Japanese blog posts. Keep `VITE_ADSENSE_ENABLED=false` during review. An ID alone creates only an inert template. Before enabling delivery, confirm site approval, consent and opt-out behavior in applicable regions, and CSP and placement on desktop and mobile.

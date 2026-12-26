@@ -18,7 +18,7 @@ import {
 const repo = fileURLToPath(new URL("..", import.meta.url));
 const origin = "https://portfolio.example";
 const run = promisify(execFile);
-const originalUrl = "https://zenn.dev/t_tokunaga/articles/valid";
+const originalUrl = `${origin}/blog/valid/`;
 
 function article(data, body = "## Abstract\n\nArticle body.") {
   const fields = { title: "Article", abstract: "Article abstract.", ...data };
@@ -39,7 +39,7 @@ async function fixture(t) {
 
 test("translation marker is explicit and source hashes use exact UTF-8 bytes", async (t) => {
   const { contentDir } = await fixture(t);
-  const source = `\uFEFF${article({ canonicalUrl: "https://zenn.dev/t_tokunaga/articles/exact" }, "日本語").replaceAll("\n", "\r\n")}`;
+  const source = `\uFEFF${article({}, "日本語").replaceAll("\n", "\r\n")}`;
   await writeFile(join(contentDir, "ja/blog/exact.md"), source);
   const context = { contentDir, locale: "en", collection: "blog", slug: "exact" };
   const data = { translationSourceHash: hashTranslationSource(source) };
@@ -66,20 +66,15 @@ test("translation marker is explicit and source hashes use exact UTF-8 bytes", a
   assert.equal((await getBlogTranslationEligibility({ ...context, data: { sourceUrl: originalUrl } })).eligible, true);
 });
 
-test("matching source hashes cannot publish draft, unpublished, or unapproved sources", async (t) => {
+test("matching source hashes cannot publish draft or unpublished sources", async (t) => {
   const { root, contentDir } = await fixture(t);
-  const canonicalUrl = "https://zenn.dev/t_tokunaga/articles/current";
-  assert.equal(isPublicBlogTranslationSource({ canonicalUrl }, "current"), true);
-  assert.equal(isPublicBlogTranslationSource({ canonicalUrl, published: true, draft: false }, "current"), true);
-  for (const [slug, metadata] of [
+  assert.equal(isPublicBlogTranslationSource({}), true);
+  assert.equal(isPublicBlogTranslationSource({ published: true, draft: false }), true);
+  for (const [slug, sourceData] of [
     ["draft", { draft: true }],
-    ["unpublished", { published: false }],
-    ["wrong-canonical", { canonicalUrl: "https://zenn.dev/another-author/articles/wrong-canonical" }],
-    ["wrong-slug", { canonicalUrl }],
-    ["missing-canonical", { canonicalUrl: "" }]
+    ["unpublished", { published: false }]
   ]) {
-    const sourceData = { canonicalUrl: `https://zenn.dev/t_tokunaga/articles/${slug}`, ...metadata };
-    assert.equal(isPublicBlogTranslationSource(sourceData, slug), false);
+    assert.equal(isPublicBlogTranslationSource(sourceData), false);
     const source = article(sourceData);
     const data = { translationSourceHash: hashTranslationSource(source) };
     await writeFile(join(contentDir, `ja/blog/${slug}.md`), source);
@@ -95,7 +90,7 @@ test("matching source hashes cannot publish draft, unpublished, or unapproved so
   }
   const generated = await readFile(join(root, "src/generated/content.generated.ts"), "utf8");
   const llms = await readFile(join(root, "dist/llms.txt"), "utf8");
-  for (const slug of ["draft", "unpublished", "wrong-canonical", "wrong-slug", "missing-canonical"]) {
+  for (const slug of ["draft", "unpublished"]) {
     assert.ok(!generated.includes(`"en/blog/${slug}":`));
     assert.ok(!llms.includes(`/en/blog/${slug}.md`));
     await assert.rejects(readFile(join(root, `dist/en/blog/${slug}.md`)), { code: "ENOENT" });
@@ -118,15 +113,9 @@ test("an entirely excluded translation set still produces an empty build", async
 
 test("HTML and AI-search share source-aware eligibility, provenance, and canonical policy", async (t) => {
   const { root, contentDir } = await fixture(t);
-  const source = article({ title: "Japanese original", canonicalUrl: originalUrl });
-  const staleSource = article({
-    title: "Updated original",
-    canonicalUrl: "https://zenn.dev/t_tokunaga/articles/stale"
-  });
-  const imageSource = article({
-    title: "Image source",
-    canonicalUrl: "https://zenn.dev/t_tokunaga/articles/missing-image"
-  });
+  const source = article({ title: "Japanese original" });
+  const staleSource = article({ title: "Updated original" });
+  const imageSource = article({ title: "Image source" });
   await writeFile(join(contentDir, "ja/blog/valid.md"), source);
   await writeFile(join(contentDir, "ja/blog/stale.md"), staleSource);
   await writeFile(join(contentDir, "ja/blog/missing-image.md"), imageSource);
@@ -137,10 +126,7 @@ test("HTML and AI-search share source-aware eligibility, provenance, and canonic
     translationPromptVersion: "test-v1",
     translationGeneratedAt: "2026-10-02T00:00:00.000Z"
   };
-  await writeFile(
-    join(contentDir, "en/blog/valid.md"),
-    article({ ...managed, title: "Valid translation", canonicalUrl: originalUrl })
-  );
+  await writeFile(join(contentDir, "en/blog/valid.md"), article({ ...managed, title: "Valid translation" }));
   // Invalid bodies and unavailable assets must never be inspected for excluded
   // translations, since source deletion is itself enough to unpublish them.
   await writeFile(
@@ -220,14 +206,13 @@ test("HTML and AI-search share source-aware eligibility, provenance, and canonic
   );
   const english = await render("/en/blog/valid/");
   const japanese = await render("/blog/valid/");
-  assert.equal(english.seo.canonicalUrl, undefined, "prerender uses the English page's own URL");
-  assert.equal(japanese.seo.canonicalUrl, originalUrl);
+  assert.ok(!japanese.html.includes("zenn.dev"));
   assert.ok(english.html.includes("This English translation was generated with AI"));
   assert.ok(english.html.includes(`href="${originalUrl}"`));
   assert.ok(english.html.includes("Read the Japanese original"));
   assert.ok(!japanese.html.includes("This English translation was generated with AI"));
-  assert.deepEqual(getAlternateLocales(english.route, "en"), []);
-  assert.deepEqual(getAlternateLocales(japanese.route, "ja"), []);
+  assert.deepEqual(getAlternateLocales(english.route, "en"), ["ja", "en"]);
+  assert.deepEqual(getAlternateLocales(japanese.route, "ja"), ["ja", "en"]);
   const creativeWork = getJsonLd(english.route, "en", origin)["@graph"].find((node) => node["@type"] === "BlogPosting");
   assert.equal(creativeWork.url, `${origin}/en/blog/valid/`);
   assert.equal(creativeWork.translationOfWork.url, originalUrl);
@@ -268,10 +253,10 @@ test("HTML and AI-search share source-aware eligibility, provenance, and canonic
   const englishHtml = await readFile(join(root, "dist/en/blog/valid/index.html"), "utf8");
   assert.ok(englishHtml.includes(`<link rel="canonical" href="${origin}/en/blog/valid/"`));
   assert.ok(englishHtml.includes("This English translation was generated with AI"));
-  assert.ok(!englishHtml.includes("hreflang="));
+  assert.ok(englishHtml.includes(`hreflang="ja" href="${origin}/blog/valid/"`));
   const japaneseHtml = await readFile(join(root, "dist/blog/valid/index.html"), "utf8");
   assert.ok(japaneseHtml.includes(`<link rel="canonical" href="${originalUrl}"`));
-  assert.ok(!japaneseHtml.includes("hreflang="));
+  assert.ok(japaneseHtml.includes(`hreflang="en" href="${origin}/en/blog/valid/"`));
   await assert.rejects(readFile(join(root, "dist/en/blog/orphan/index.html")), { code: "ENOENT" });
 
   // Repeated standalone builds must also remove a previously published output.
@@ -285,7 +270,7 @@ test("HTML and AI-search share source-aware eligibility, provenance, and canonic
 
 test("managed publication excludes unresolved markers in every metadata field and body", async (t) => {
   const { contentDir } = await fixture(t);
-  const source = article({ canonicalUrl: "https://zenn.dev/t_tokunaga/articles/valid" });
+  const source = article({});
   await writeFile(join(contentDir, "ja/blog/valid.md"), source);
   const context = { contentDir, locale: "en", collection: "blog", slug: "valid" };
   const valid = { translationSourceHash: hashTranslationSource(source) };

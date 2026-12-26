@@ -1,10 +1,14 @@
 import { expect, test } from "@playwright/test";
 import axe from "axe-core";
+import { showFixtureArticle } from "./fixture-article";
 
-test("synced Zenn article renders usable footnotes after hydration", async ({ page }) => {
-  await page.goto("/blog/");
-  await page.locator('main a[href="/blog/2026-10-20-ai-support-accountability/"]').first().click();
-  const article = page.locator(".markdown-article");
+test("article footnotes are usable and accessible", async ({ page }) => {
+  const filler = "本文です。\n\n".repeat(40);
+  const article = await showFixtureArticle(
+    page,
+    `通話の記録[^call]と案内[^guide]、規約[^terms]を確認しました。\n\n${filler}` +
+      "[^call]: 2026年10月の通話記録です。\n\n[^guide]: [公式の案内](https://example.com/)です。\n\n[^terms]: 規約の本文です。"
+  );
   const references = article.locator("a[data-footnote-ref]");
   expect(await references.count()).toBeGreaterThanOrEqual(3);
 

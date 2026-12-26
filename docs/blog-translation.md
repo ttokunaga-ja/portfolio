@@ -1,6 +1,6 @@
 # Incremental English blog translation
 
-The Japanese mirror remains the source of truth. The optional `.github/workflows/translate-blog.yml` workflow records generated English in a **bot audit PR**. With explicitly authorized automatic publication enabled, it publishes only the validated generated-data commit and starts the existing production checks; otherwise the PR stays a draft. The normal Cloudflare Workers workflow stays independent, so quota exhaustion, a missing key, or a translation failure cannot block Japanese publication.
+The Japanese article generated from `zenn-content` remains the source of truth. The optional `.github/workflows/translate-blog.yml` workflow records generated English in a **bot audit PR**. With explicitly authorized automatic publication enabled, it publishes only the validated generated-data commit and starts the existing production checks; otherwise the PR stays a draft. The normal Cloudflare Workers workflow stays independent, so quota exhaustion, a missing key, or a translation failure cannot block Japanese publication.
 
 ## Initial scope and privacy
 
@@ -66,7 +66,7 @@ Successful results update only `content/en/blog/<slug>.md` and `translations/blo
 
 Publication requires the complete `pnpm build` pipeline, whose client build cleans `dist` before generating HTML and AI-readable Markdown. Do not deploy a directory produced only by rerunning an individual build script: files removed from the source tree may otherwise remain in an old output directory. Withholding a current page does not erase Git history, prior deployments, or copies held elsewhere.
 
-Both mirrored Japanese and translated English blog Markdown are deliberately excluded from repository-wide Prettier formatting. Embedded code must remain byte-identical to its source; an automatic Markdown formatter could rewrite those code blocks. Structural and content-security validation still applies, and the JSON state remains formatted.
+Both generated Japanese and translated English blog Markdown are deliberately excluded from repository-wide Prettier formatting. Embedded code must remain byte-identical to its source; an automatic Markdown formatter could rewrite those code blocks. Structural and content-security validation still applies, and the JSON state remains formatted.
 
 ### Bounded, durable free-tier retries
 
@@ -87,7 +87,7 @@ The schedule is inactive while this feature exists only in a PR: [GitHub schedul
 
 A closed, unmerged translation PR pauses the English pilot. A read-only check of the latest PR runs before dependency installation. In this state a run records the pause and skips reservation, translation and publication. Reopening the bot draft allows the normal review checks to run again. A failed GitHub query is an error, never permission to translate. The existing preparation and publication checks still reject a PR closed during a run.
 
-Japanese publication runs independently on pushes to main, including updates from the Zenn mirror. A translation run without a publication cannot supersede that deployment.
+Japanese publication runs independently on pushes to main, including updates from the `zenn-content` synchronization. A translation run without a publication cannot supersede that deployment.
 
 The stable branch is `automation/blog-en-translation`. Runs are serialized rather than cancelled midway through an API call. The reservation, read-only API, and publication jobs use trusted `main` code and can reuse generated files from an untouched, bot-authored draft. It validates the exact paths and regular file modes. The API job never checks out or executes code from the generated branch. Write jobs load their trusted helper before switching branches and execute no generated content.
 
@@ -97,11 +97,11 @@ A human commit, unexpected path, changed output on `main`, merge conflict, concu
 
 If PR creation fails after the branch push, the validated generated files remain on that branch; fix the repository setting, then rerun to propose them without retranslating unchanged content. Never weaken branch protection or expand credential scope solely to make the automation pass.
 
-## CI, source mirroring, and publication
+## CI, source synchronization, and publication
 
 GitHub's token-trigger rules matter in two places:
 
-- A push made with `GITHUB_TOKEN` does not start another `push` workflow. If the `zenn-content` mirror uses that token, its update may not trigger this translation workflow; the next scheduled sweep detects the changed source, or an operator may manually dispatch on updated `main`. An explicitly implemented `workflow_dispatch` from the source-mirroring workflow is another possible future integration; it is not added here.
+- A push made with `GITHUB_TOKEN` does not start another `push` workflow. If the `zenn-content` synchronization uses that token, its update may not trigger this translation workflow; the next scheduled sweep detects the changed source, or an operator may manually dispatch on updated `main`. An explicitly implemented `workflow_dispatch` from the source-synchronization workflow is another possible future integration; it is not added here.
 - A `GITHUB_TOKEN`-created or updated PR produces `pull_request` workflow runs requiring approval for the `opened`, `synchronize`, and `reopened` events. A user with write access should use **Approve workflows to run** on the PR. Do not assume a generated PR has passed checks merely because its branch exists.
 
 This follows the current [GitHub workflow-trigger documentation](https://docs.github.com/en/actions/how-tos/write-workflows/choose-when-workflows-run/trigger-a-workflow). Repository and organization policy may impose additional restrictions. The [repository Actions settings guide](https://docs.github.com/en/repositories/managing-your-repositorys-settings-and-features/enabling-features-for-your-repository/managing-github-actions-settings-for-a-repository) describes the PR-creation setting.
@@ -124,7 +124,7 @@ In draft-only mode, inspect the English text, attribution and source hashes, app
 
 - Set `BLOG_TRANSLATION_AUTO_PUBLISH=false` to stop automatic publication while retaining draft generation. Set `BLOG_TRANSLATION_ENABLED=false` to stop all future translation jobs. Remove the API acknowledgement variables as an additional guard. If a run is already active, cancel it explicitly; disabling a variable cannot recall a request already sent to Google.
 - For incorrect draft output, keep the PR unmerged and review or close it. Preserve human edits; do not force-reset the branch. Closing without merging pauses further proposals, even if its branch is deleted. To resume that proposal, restore its branch if necessary and explicitly reopen its PR as a draft. A replacement branch requires a reviewed workflow change.
-- For incorrect published English, revert the relevant English/state changes through the normal reviewed deployment path. Do not edit the mirrored Japanese source here; fix it in `zenn-content`.
+- For incorrect published English, revert the relevant English/state changes through the normal reviewed deployment path. Do not edit the generated Japanese source here; fix it in `zenn-content`.
 - For a stale-source refusal, rerun on current `main`. The build's raw-source hash check also protects the short interval between the final freshness check and the branch push.
 - For quota/provider failures, inspect the sanitized summary and let due retries run within the five-attempt limit. For terminal schema, credentials or validation failures, review and fix the cause before an explicit state reset. Never delete state just to bypass the retry cap. Japanese publication remains independent.
 
